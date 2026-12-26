@@ -12,6 +12,8 @@ struct RootView: View {
     /// Kéo trang xuống thì ẩn thanh tab cho rộng chỗ, kéo lên hoặc tới đáy thì hiện lại.
     @State private var isBarHidden = false
     @State private var bar = BarRules()
+    /// Trang nào đang kéo xuống, chữ trôi lên tới chỗ đồng hồ của iPhone.
+    @State private var scrolledPages: Set<AppTab> = []
     @State private var tripsSliders = SliderAreas()
     @State private var settingsSliders = SliderAreas()
 
@@ -19,10 +21,10 @@ struct RootView: View {
         GeometryReader { screen in
             let width = screen.size.width
             ZStack {
-                page(.bike, width: width) { BikeDashboard(model: model) }
-                page(.battery, width: width) { BatteryScreen(model: model) }
-                page(.trips, width: width, sliders: tripsSliders) { TripsScreen(model: model) }
-                page(.settings, width: width, sliders: settingsSliders) {
+                page(.bike, in: screen) { BikeDashboard(model: model) }
+                page(.battery, in: screen) { BatteryScreen(model: model) }
+                page(.trips, in: screen, sliders: tripsSliders) { TripsScreen(model: model) }
+                page(.settings, in: screen, sliders: settingsSliders) {
                     SettingsScreen(model: model)
                 }
                 MapScreen(model: model, map: map)
@@ -75,19 +77,26 @@ struct RootView: View {
     }
 
     private func page(
-        _ tab: AppTab, width: CGFloat, sliders: SliderAreas? = nil, @ViewBuilder content: () -> some View
+        _ tab: AppTab, in screen: GeometryProxy, sliders: SliderAreas? = nil, @ViewBuilder content: () -> some View
     ) -> some View {
-        content()
+        let width = screen.size.width
+        return content()
             .environment(\.sliderAreas, sliders)
             .onScrollGeometryChange(for: BarRule.Spot.self) {
                 BarRule.Spot(
                     offset: $0.contentOffset.y + $0.contentInsets.top,
                     end: $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom - $0.containerSize.height)
             } action: { _, spot in
+                if (spot.offset > 4) != scrolledPages.contains(tab) { scrolledPages.formSymmetricDifference([tab]) }
                 let hides = bar.rules[tab, default: BarRule()].moved(to: spot)
                 // Đang nghe đọc màn hình thì không ẩn, vì lúc đó không kéo trang bằng một ngón được.
                 guard let hides, tab == model.tab, !(hides && isReadAloud), hides != isBarHidden else { return }
                 isBarHidden = hides
+            }
+            .overlay(alignment: .top) {
+                TopShade(height: screen.safeAreaInsets.top)
+                    .opacity(scrolledPages.contains(tab) ? 1 : 0)
+                    .animation(.smooth(duration: 0.2), value: scrolledPages)
             }
             .coordinateSpace(.named(SliderAreas.space))
             .offset(x: offset(of: tab, width: width))
@@ -121,6 +130,24 @@ struct RootView: View {
                       AppTab.pages.indices.contains(next) else { return }
                 model.tab = AppTab.pages[next]
             }
+    }
+}
+
+/// Che chữ trôi lên dưới giờ và pin của iPhone, mờ dần ở mép dưới.
+private struct TopShade: View {
+    let height: CGFloat
+
+    var body: some View {
+        LinearGradient(
+            stops: [
+                .init(color: Theme.background, location: 0), .init(color: Theme.background.opacity(0.92), location: 0.7),
+                .init(color: Theme.background.opacity(0), location: 1),
+            ],
+            startPoint: .top, endPoint: .bottom)
+            .frame(height: height + 12)
+            .offset(y: -height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
