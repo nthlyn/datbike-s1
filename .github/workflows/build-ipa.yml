@@ -75,16 +75,33 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Chỉ chạy khi lời nhắn commit có [bấm thử]. Chạy vài bài thôi: [bấm thử testAGhiChuyen testBThemAnh].
-  # Tách khỏi phần build để bấm thử có hỏng thì vẫn có .ipa, và chia hai máy cho nhanh.
-  bam-thu:
+  # Bấm thử chỉ chạy khi lời nhắn commit có [bấm thử]. Chạy vài bài thôi: [bấm thử testAGhiChuyen testBThemAnh].
+  # Quá 5 bài mới dùng hai máy: GitHub hay thiếu máy macOS, chờ quá 15 phút là bị hủy.
+  chia-may:
     if: contains(github.event.head_commit.message, '[bấm thử')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.count.outputs.parts }}
+    steps:
+      - id: count
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          count=$(grep -oE '\[bấm thử [^]]*\]' <<< "$MESSAGE" | grep -oE 'test[A-Za-z0-9]+' | wc -l || true)
+          if [ "$count" -ge 1 ] && [ "$count" -le 5 ]; then parts='[1]'; else parts='[1, 2]'; fi
+          echo "$count bài, chia $parts"
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+
+  # Tách khỏi phần build để bấm thử có hỏng thì vẫn có .ipa.
+  bam-thu:
+    needs: chia-may
     runs-on: macos-26
     timeout-minutes: 32
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2]
+        part: ${{ fromJSON(needs.chia-may.outputs.parts) }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
@@ -99,6 +116,7 @@ jobs:
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
           PART: ${{ matrix.part }}
+          PARTS: ${{ strategy.job-total }}
         run: .github/bam-thu.sh
 
       - name: In ảnh vào log

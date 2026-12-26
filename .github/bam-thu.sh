@@ -1,6 +1,6 @@
 #!/bin/bash
 # Bấm thử app trên iPhone giả lập (UITests). Ảnh từng bước thì in-anh.sh in vào log sau.
-# PART là 1 hoặc 2: chia đôi số bài cho hai máy chạy cùng lúc.
+# PART trên PARTS: máy thứ mấy trong tổng số máy chạy cùng lúc (1 hoặc 2 máy).
 set -euo pipefail
 
 say() { echo "$(date +%T) $*"; }
@@ -12,7 +12,7 @@ limit() { perl -e 'alarm shift; exec @ARGV or die' "$@"; }
 names=$(grep -oE '\[bấm thử [^]]*\]' <<< "${MESSAGE:-}" | grep -oE 'test[A-Za-z0-9]+' || true)
 [ -n "$names" ] || names=$(grep -oE 'func test[A-Za-z0-9]+' UITests/BamThuTests.swift | cut -d' ' -f2)
 names=$(grep -vx test1MoLanDau <<< "$names" | LC_ALL=C sort -u || true)
-half=$((($(grep -c . <<< "$names") + 1) / 2))
+half=$((($(grep -c . <<< "$names") + ${PARTS:-1} - 1) / ${PARTS:-1}))
 if [ "${PART:-1}" = 1 ]; then names=$(head -n "$half" <<< "$names"); else names=$(tail -n "+$((half + 1))" <<< "$names"); fi
 [ -n "$names" ] || { echo "Phần này không có bài nào"; exit 0; }
 only=("-only-testing:DatBikeUITests/BamThuTests/test1MoLanDau")
