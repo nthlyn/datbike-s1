@@ -39,22 +39,39 @@ done
 say "iPhone giả lập đã mở"
 xcrun simctl location "$phone" set 10.7769,106.7009
 
-# Bài nào hỏng thì chạy lại một lần: iPhone giả lập mới mở có lúc chậm tới mức không mở kịp app.
 # Bài nào kẹt quá 4 phút thì bỏ qua bài đó. Cả loạt quá 13 phút thì dừng, để còn giờ in ảnh ra log.
 (sleep 780 > /dev/null 2>&1; echo "QUA-GIO"; pkill -INT xcodebuild; sleep 30 > /dev/null 2>&1; pkill -KILL xcodebuild) &
 watchdog=$!
 results="error:|Test Case .*(started|passed|failed)|\*\* TEST"
+log="$RUNNER_TEMP/bam-thu.log"
+run() {
+  xcodebuild test-without-building "$@" "${setup[@]}" \
+    -destination "id=$phone" -parallel-testing-enabled NO \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+    2>&1 | tee "$log" | grep --line-buffered -E "$results"
+  return "${PIPESTATUS[0]}"
+}
+# Từng bước đã bấm trước chỗ hỏng.
+steps() { grep -E " t = +[0-9.]+s|error: -\[" "$log" | grep -B 40 "error: -\[" | cut -c1-200; }
+
 set +e
-xcodebuild test-without-building "${only[@]}" "${setup[@]}" \
-  -destination "id=$phone" -parallel-testing-enabled NO \
-  -retry-tests-on-failure -test-iterations 2 \
-  -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
-  2>&1 | tee "$RUNNER_TEMP/bam-thu.log" | grep --line-buffered -E "$results"
-status=${PIPESTATUS[0]}
+run "${only[@]}"
+status=$?
+failed=$(grep -oE "BamThuTests test[A-Za-z0-9]+\]' failed" "$log" | grep -oE 'test[A-Za-z0-9]+' | sort -u)
+if [ "$status" != 0 ] && [ -n "$failed" ]; then
+  steps
+  # iPhone giả lập mới mở có lúc chậm tới mức hỏng bài. Chạy lại riêng các bài đó, vẫn hỏng thì là lỗi thật.
+  say "CHẠY LẠI: $(tr '\n' ' ' <<< "$failed")"
+  again=()
+  for name in $failed; do again+=("-only-testing:DatBikeUITests/BamThuTests/$name"); done
+  run "${again[@]}"
+  status=$?
+  [ "$status" = 0 ] || steps
+fi
 kill "$watchdog" 2> /dev/null
 set -e
-grep -qE "$results" "$RUNNER_TEMP/bam-thu.log" || tail -60 "$RUNNER_TEMP/bam-thu.log"
-grep -A 120 "DANG-HIEN" "$RUNNER_TEMP/bam-thu.log" | cut -c1-200 || true
+grep -qE "$results" "$log" || tail -60 "$log"
+grep -A 120 "DANG-HIEN" "$log" | cut -c1-200 || true
 
 # App đã nói những câu nào, lúc nào.
 xcrun simctl spawn "$phone" log show --last 10m --style compact --predicate 'category == "giong"' \
