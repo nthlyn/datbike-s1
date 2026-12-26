@@ -913,6 +913,8 @@ final class BamThuTests: XCTestCase {
         let save = app.buttons["Save"].firstMatch
         XCTAssert(save.waitForExistence(timeout: 10), "mở chỗ lưu file")
         save.tap()
+        // Lần chạy trước đã để lại file cùng tên thì iPhone hỏi ghi đè.
+        if app.buttons["Replace"].waitForExistence(timeout: 2) { app.buttons["Replace"].tap() }
         XCTAssert(app.staticTexts["Đã lưu file"].waitForExistence(timeout: 10))
 
         app.buttons["Nhập file"].tap()
@@ -922,7 +924,12 @@ final class BamThuTests: XCTestCase {
         // iPhone giả lập có lúc mở chỗ "Recents" còn trống, phải tự qua "Browse".
         if !file.waitForExistence(timeout: 5), app.buttons["Browse"].exists { app.buttons["Browse"].tap() }
         XCTAssert(file.waitForExistence(timeout: 10), "thấy file vừa lưu")
+        // Chờ trang chọn file đứng yên rồi mới bấm.
+        sleep(3)
+        shoot("8-thay-file")
         file.tap()
+        sleep(2)
+        shoot("8-da-chon-file")
         let replace = app.buttons["Thay hết"]
         XCTAssert(replace.waitForExistence(timeout: 10), "hỏi trước khi thay")
         shoot("8-hoi-lai")

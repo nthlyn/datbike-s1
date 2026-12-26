@@ -60,6 +60,8 @@ status=$?
 failed=$(grep -oE "BamThuTests test[A-Za-z0-9]+\]' failed" "$log" | grep -oE 'test[A-Za-z0-9]+' | sort -u)
 if [ "$status" != 0 ] && [ -n "$failed" ]; then
   steps
+  grep -A 200 "DANG-HIEN" "$log" | grep -E "StaticText|Button|Cell|Alert|Sheet" | cut -c1-160 | head -80
+  for png in /tmp/anh/loi-*.png; do [ ! -e "$png" ] || mv "$png" "${png%.png}-lan-1.png"; done
   # iPhone giả lập mới mở có lúc chậm tới mức hỏng bài. Chạy lại riêng các bài đó, vẫn hỏng thì là lỗi thật.
   say "CHẠY LẠI: $(tr '\n' ' ' <<< "$failed")"
   again=()
