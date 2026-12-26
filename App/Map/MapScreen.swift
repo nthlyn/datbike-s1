@@ -50,8 +50,7 @@ struct MapScreen: View {
                 }
             }
             .padding(.horizontal, 16)
-            // Đang chạy thì không có hai tab nhỏ ở đầu màn hình.
-            .padding(.top, directions.isRiding ? 5 : SectionPicker.height + 5)
+            .padding(.top, 5)
             // Chừa chỗ cho thanh tab. Đang gõ hoặc đang chạy thì không có thanh tab.
             .padding(.bottom, keyboardShown || directions.isRiding ? 8 : 66)
         }

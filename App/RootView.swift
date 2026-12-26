@@ -17,27 +17,18 @@ struct RootView: View {
             ZStack {
                 page(.bike, width: width) { BikeDashboard(model: model) }
                 page(.battery, width: width) { BatteryScreen(model: model) }
-                page(.trips, width: width, sliders: tripsSliders) {
-                    ZStack(alignment: .top) {
-                        TripsScreen(model: model).shown(model.section == .list)
-                        MapScreen(model: model, map: map).shown(model.section == .map)
-                        if !model.directions.isRiding {
-                            SectionPicker(selection: $model.section)
-                                .padding(.horizontal, 16)
-                                .padding(.top, 5)
-                                .transition(.opacity)
-                        }
-                    }
-                }
+                page(.trips, width: width, sliders: tripsSliders) { TripsScreen(model: model) }
                 page(.settings, width: width, sliders: settingsSliders) {
                     SettingsScreen(model: model)
                 }
+                MapScreen(model: model, map: map)
+                    // Bản đồ chưa vẽ kịp thì che luôn tab nằm dưới.
+                    .background(Theme.background.ignoresSafeArea())
+                    .shown(model.isMapShown)
                 if !model.directions.isRiding {
                     VStack {
                         Spacer()
-                        TabBar(selection: $model.tab, isRecording: model.trips.isRecording) {
-                            model.section = .list
-                        }
+                        TabBar(selection: $model.tab, width: width - 32, isRecording: model.trips.isRecording)
                             .padding(.bottom, 4)
                     }
                     .ignoresSafeArea(.keyboard)
@@ -60,7 +51,6 @@ struct RootView: View {
                 .animation(.smooth(duration: 0.25), value: model.toast?.id)
             }
             .animation(.smooth(duration: 0.3), value: model.tab)
-            .animation(.smooth(duration: 0.2), value: model.section)
             .animation(.smooth(duration: 0.3), value: model.openTripID)
             .animation(.smooth(duration: 0.25), value: model.directions.isRiding)
         }
@@ -82,14 +72,16 @@ struct RootView: View {
             .environment(\.sliderAreas, sliders)
             .coordinateSpace(.named(SliderAreas.space))
             .offset(x: offset(of: tab, width: width))
-            .simultaneousGesture(
-                swipe(width: width, sliders: sliders),
-                including: tab == .trips && model.section == .map ? .subviews : .all)
+            .simultaneousGesture(swipe(width: width, sliders: sliders))
             .accessibilityHidden(model.tab != tab)
     }
 
     private func offset(of tab: AppTab, width: CGFloat) -> CGFloat {
-        CGFloat(tab.rawValue - model.tab.rawValue) * width + drag
+        CGFloat(index(of: tab) - index(of: model.page)) * width + drag
+    }
+
+    private func index(of tab: AppTab) -> Int {
+        AppTab.pages.firstIndex(of: tab) ?? 0
     }
 
     private func swipe(width: CGFloat, sliders: SliderAreas?) -> some Gesture {
@@ -98,16 +90,17 @@ struct RootView: View {
                 let move = value.translation
                 guard sliders?.contain(value.startLocation) != true else { return }
                 guard drag != 0 || abs(move.width) > abs(move.height) * 1.2 else { return }
-                let isFirst = model.tab == AppTab.allCases.first, isLast = model.tab == AppTab.allCases.last
+                let isFirst = model.page == AppTab.pages.first, isLast = model.page == AppTab.pages.last
                 drag = min(max(move.width, isLast ? 0 : -width), isFirst ? 0 : width)
             }
             .onEnded { value in
                 let move = value.translation
                 guard sliders?.contain(value.startLocation) != true else { return }
                 guard abs(move.width) > abs(move.height) * 1.2 else { return }
+                let next = index(of: model.page) + (move.width > 0 ? -1 : 1)
                 guard abs(move.width) > width * 0.3 || abs(value.predictedEndTranslation.width) > width * 0.6,
-                      let next = AppTab(rawValue: model.tab.rawValue + (move.width > 0 ? -1 : 1)) else { return }
-                model.tab = next
+                      AppTab.pages.indices.contains(next) else { return }
+                model.tab = AppTab.pages[next]
             }
     }
 }
@@ -153,90 +146,22 @@ extension View {
     }
 }
 
-/// Hai tab nhỏ ở đầu tab Hành trình.
-struct SectionPicker: View {
-    @Binding var selection: TripsSection
-
-    /// Chỗ phải chừa ở đầu màn hình bên dưới.
-    static let height: CGFloat = 52
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(TripsSection.allCases, id: \.self) { section in
-                let isSelected = selection == section
-                Button { selection = section } label: {
-                    HStack(spacing: 7) {
-                        Image(section.iconName)
-                            .resizable()
-                            .frame(width: 17, height: 17)
-                            .foregroundStyle(section.color)
-                            .accessibilityHidden(true)
-                        Text(section.label)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(isSelected ? Theme.ink : Theme.sub)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 34)
-                    .background {
-                        if isSelected {
-                            Capsule().fill(LinearGradient(
-                                colors: [section.color.opacity(0.42), section.color.opacity(0.16)],
-                                startPoint: .topLeading, endPoint: .bottomTrailing))
-                        }
-                    }
-                    .padding(.vertical, 5)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-            }
-        }
-        .padding(.horizontal, 3)
-        .background {
-            Color.clear
-                .glassEffect(.regular.tint(Theme.glass).interactive(), in: .capsule)
-                .padding(.vertical, 2)
-        }
-    }
-}
-
-extension TripsSection {
-    var label: String {
-        switch self {
-        case .list: "Chuyến đi"
-        case .map: "Bản đồ"
-        }
-    }
-
-    var iconName: String {
-        switch self {
-        case .list: "icon-hanh-trinh"
-        case .map: "icon-ban-do"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .list: Theme.tripYellow
-        case .map: Theme.mapBlue
-        }
-    }
-}
-
 /// Thanh tab nổi tự vẽ, vì thanh có sẵn của iOS 26 không tô riêng màu cho icon chưa chọn.
 struct TabBar: View {
     @Binding var selection: AppTab
+    /// Dài bằng các thẻ trên màn hình.
+    let width: CGFloat
     /// Chấm đỏ trên icon Hành trình khi đang ghi chuyến.
     var isRecording = false
-    /// Bấm lại icon của tab đang mở.
-    var onReselect: () -> Void = {}
 
-    private let itemSize = CGSize(width: 66, height: 44)
+    private static let inset: CGFloat = 4
+    private var itemWidth: CGFloat { max(width - Self.inset * 2, 0) / CGFloat(AppTab.allCases.count) }
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 Button {
-                    if selection == tab { onReselect() } else { selection = tab }
+                    selection = tab
                 } label: {
                     Image(tab.iconName)
                         .resizable()
@@ -248,7 +173,7 @@ struct TabBar: View {
                                 Circle().fill(Theme.recording).frame(width: 9, height: 9).offset(x: 6, y: -3)
                             }
                         }
-                        .frame(width: itemSize.width, height: itemSize.height)
+                        .frame(width: itemWidth, height: 44)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -261,15 +186,16 @@ struct TabBar: View {
                 .fill(LinearGradient(
                     colors: [selection.color.opacity(0.42), selection.color.opacity(0.16)],
                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: itemSize.width)
-                .offset(x: CGFloat(selection.rawValue) * itemSize.width)
+                .frame(width: itemWidth)
+                .offset(x: CGFloat(selection.rawValue) * itemWidth)
         }
-        .padding(4)
+        .padding(Self.inset)
         .glassEffect(.regular.tint(Theme.glass).interactive(), in: .capsule)
         .animation(.spring(duration: 0.35, bounce: 0.2), value: selection)
         // Kéo ngón tay trên thanh thì ô sáng chạy theo.
         .simultaneousGesture(DragGesture(minimumDistance: 8).onChanged { value in
-            let index = Int(((value.location.x - 4) / itemSize.width).rounded(.down))
+            guard itemWidth > 0 else { return }
+            let index = Int(((value.location.x - Self.inset) / itemWidth).rounded(.down))
             if let tab = AppTab(rawValue: min(max(index, 0), AppTab.allCases.count - 1)), tab != selection {
                 selection = tab
             }
@@ -282,6 +208,7 @@ extension AppTab {
         switch self {
         case .bike: "Xe"
         case .battery: "Pin"
+        case .map: "Bản đồ"
         case .trips: "Hành trình"
         case .settings: "Cài đặt"
         }
@@ -291,6 +218,7 @@ extension AppTab {
         switch self {
         case .bike: "icon-xe"
         case .battery: "icon-pin"
+        case .map: "icon-ban-do"
         case .trips: "icon-hanh-trinh"
         case .settings: "icon-cai-dat"
         }
@@ -300,6 +228,7 @@ extension AppTab {
         switch self {
         case .bike: Theme.bikeOrange
         case .battery: Theme.accent
+        case .map: Theme.mapBlue
         case .trips: Theme.tripYellow
         case .settings: Theme.settingsPurple
         }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tab nhỏ Chuyến đi: nút ghi, số đang chạy, và danh sách các chuyến.
+/// Tab Hành trình: nút ghi, số đang chạy, và danh sách các chuyến.
 struct TripsScreen: View {
     let model: AppModel
     @Environment(\.openURL) private var openURL
@@ -10,6 +10,10 @@ struct TripsScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 9) {
+                Text("Hành trình")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(Theme.ink)
+                    .frame(minHeight: 32)
                 recordButton
                 if let recorder = log.recorder {
                     LiveTripCard(recorder: recorder, tracker: model.tracker, onFixPercent: log.percentCorrected)
@@ -30,7 +34,7 @@ struct TripsScreen: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.top, SectionPicker.height + 9)
+            .padding(.top, 12)
             .padding(.bottom, 80)
         }
         .scrollBounceBehavior(.basedOnSize)

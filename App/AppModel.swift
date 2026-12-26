@@ -3,12 +3,10 @@ import Observation
 import SwiftUI
 
 enum AppTab: Int, CaseIterable {
-    case bike, battery, trips, settings
-}
+    case bike, battery, map, trips, settings
 
-/// Hai tab nhỏ trong tab Hành trình. Bản đồ nằm ở đây vì kéo trên bản đồ là dời bản đồ, không vuốt chuyển tab được.
-enum TripsSection: CaseIterable {
-    case list, map
+    /// Các tab vuốt qua lại được. Bản đồ phải bấm mới vào, vì kéo trên bản đồ là dời bản đồ.
+    static let pages = allCases.filter { $0 != .map }
 }
 
 struct Toast: Identifiable {
@@ -27,11 +25,11 @@ final class AppModel {
     private(set) var canUndoImport = false
 
     var tab = AppTab.trips {
-        // Đi chỗ khác rồi quay lại thì luôn vào Chuyến đi, để vuốt qua lại không bị kẹt ở bản đồ.
-        didSet { if tab != .trips { section = .list } }
+        didSet { if tab != .map { page = tab } }
     }
-    var section = TripsSection.list
-    var isMapShown: Bool { tab == .trips && section == .map }
+    /// Tab đang nằm dưới bản đồ, hoặc chính là tab đang mở.
+    private(set) var page = AppTab.trips
+    var isMapShown: Bool { tab == .map }
     var selectedID: Station.ID?
     /// Bản đang sửa trong thẻ trạm, chưa lưu.
     var draft: Station?
@@ -162,8 +160,7 @@ final class AppModel {
     func goToParking() -> Bool {
         guard tracker.parking != nil, !trips.isRecording else { return false }
         directions.close()
-        tab = .trips
-        section = .map
+        tab = .map
         showParking()
         return true
     }

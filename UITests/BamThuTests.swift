@@ -249,7 +249,7 @@ final class BamThuTests: XCTestCase {
         shoot("7-cai-dat")
         app.swipeRight()
         sleep(1)
-        XCTAssert(app.buttons["Ghi chuyến mới"].isHittable, "vuốt phải về Chuyến đi, không vào bản đồ")
+        XCTAssert(app.buttons["Ghi chuyến mới"].isHittable, "vuốt phải về Hành trình, không vào bản đồ")
         app.swipeLeft()
         sleep(1)
         XCTAssert(app.buttons["Xuất file"].isHittable, "vuốt trái qua Cài đặt")
@@ -257,7 +257,12 @@ final class BamThuTests: XCTestCase {
         sleep(1)
         app.swipeRight()
         sleep(1)
-        XCTAssert(app.buttons["Xem lúc đang sạc"].isHittable, "vuốt phải nữa thì qua Pin")
+        XCTAssert(app.buttons["Xem lúc đang sạc"].isHittable, "vuốt phải nữa thì qua Pin, bỏ qua bản đồ")
+        app.swipeLeft()
+        sleep(1)
+        XCTAssert(app.buttons["Ghi chuyến mới"].isHittable, "vuốt trái từ Pin cũng bỏ qua bản đồ")
+        app.swipeRight()
+        sleep(1)
         app.swipeRight()
         sleep(1)
         XCTAssert(app.buttons["Bật xe"].isHittable, "rồi tới Xe")
@@ -265,15 +270,20 @@ final class BamThuTests: XCTestCase {
         sleep(1)
         XCTAssert(app.buttons["Bật xe"].isHittable, "vuốt quá tab đầu thì đứng yên, không bật xe")
 
-        app.buttons["Hành trình"].tap()
+        shoot("7-xe")
+
         app.buttons["Bản đồ"].tap()
-        XCTAssert(app.buttons["Lưu chỗ này"].waitForExistence(timeout: 5))
+        sleep(1)
+        XCTAssert(app.buttons["Lưu chỗ này"].isHittable)
+        shoot("7-ban-do")
         app.swipeLeft()
         sleep(1)
         XCTAssert(app.buttons["Lưu chỗ này"].isHittable, "kéo trên bản đồ là dời bản đồ")
         app.buttons["Hành trình"].tap()
         sleep(1)
-        XCTAssert(app.buttons["Ghi chuyến mới"].isHittable, "bấm lại icon thì về Chuyến đi")
+        XCTAssert(app.buttons["Ghi chuyến mới"].isHittable, "từ bản đồ bấm qua Hành trình")
+        XCTAssertFalse(app.buttons["Lưu chỗ này"].isHittable, "bản đồ đã ẩn")
+        shoot("7-hanh-trinh")
     }
 
     /// Ghi một chuyến ngắn trên đường công cộng, rồi xem chi tiết, viết ghi chú, xóa và hoàn tác.
@@ -429,7 +439,7 @@ final class BamThuTests: XCTestCase {
         app.buttons["Bản đồ"].tap()
         XCTAssert(app.buttons["Lưu chỗ này"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Xem chỗ đỗ xe"].exists, "đang chạy thì không hiện nút chỗ đỗ xe")
-        app.buttons["Chuyến đi"].tap()
+        app.buttons["Hành trình, đang ghi"].tap()
         ride(along: [(10.771984, 106.698372), (10.771686, 106.697875), parked], metres: 20)
         for second in 1...18 {
             // Nhích vài phân, vì báo y chỗ cũ thì máy giả lập có thể bỏ qua.
@@ -480,9 +490,9 @@ final class BamThuTests: XCTestCase {
         app.buttons["Xe ở xa"].tap()
         XCTAssert(app.staticTexts["pin lúc 18:20"].waitForExistence(timeout: 5))
         sleep(1)
-        // Nút trên bản đồ cũng tên này nhưng đang nằm ngoài màn hình.
+        // Nút tròn trên bản đồ cũng tên này nhưng đang ẩn. Nút của tab Xe thì dài gần hết màn hình.
         let jump = app.buttons.matching(identifier: "Xem chỗ đỗ xe").allElementsBoundByIndex.first {
-            (0..<app.frame.width).contains($0.frame.minX)
+            $0.frame.width > 200
         }
         XCTAssertNotNil(jump)
         jump?.tap()
