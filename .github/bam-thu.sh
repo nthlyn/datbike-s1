@@ -42,7 +42,7 @@ xcrun simctl location "$phone" set 10.7769,106.7009
 # Bài nào kẹt quá 4 phút thì bỏ qua bài đó. Cả loạt quá 13 phút thì dừng, để còn giờ in ảnh ra log.
 (sleep 780 > /dev/null 2>&1; echo "QUA-GIO"; pkill -INT xcodebuild; sleep 30 > /dev/null 2>&1; pkill -KILL xcodebuild) &
 watchdog=$!
-results="error:|Test Case .*(started|passed|failed)|\*\* TEST"
+results="CHON-FILE|error:|Test Case .*(started|passed|failed)|\*\* TEST"
 log="$RUNNER_TEMP/bam-thu.log"
 run() {
   xcodebuild test-without-building "$@" "${setup[@]}" \

@@ -911,7 +911,7 @@ final class BamThuTests: XCTestCase {
         sleep(4)
         shoot("8-xuat")
         let save = app.buttons["Save"].firstMatch
-        XCTAssert(save.waitForExistence(timeout: 10), "mở chỗ lưu file")
+        XCTAssert(save.waitForExistence(timeout: 30), "mở chỗ lưu file")
         save.tap()
         // Lần chạy trước đã để lại file cùng tên thì iPhone hỏi ghi đè.
         if app.buttons["Replace"].waitForExistence(timeout: 2) { app.buttons["Replace"].tap() }
@@ -927,10 +927,14 @@ final class BamThuTests: XCTestCase {
         // Chờ trang chọn file đứng yên rồi mới bấm.
         sleep(3)
         shoot("8-thay-file")
-        file.tap()
-        sleep(2)
-        shoot("8-da-chon-file")
+        // Bấm vào hình của file. Trang chọn file là của iPhone, trên máy giả lập có lúc bấm không ăn thì bấm lại.
         let replace = app.buttons["Thay hết"]
+        for _ in 1...4 where file.exists && !replace.exists {
+            print("CHON-FILE", file.frame)
+            file.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+            sleep(4)
+        }
+        shoot("8-da-chon-file")
         XCTAssert(replace.waitForExistence(timeout: 10), "hỏi trước khi thay")
         shoot("8-hoi-lai")
         replace.tap()
