@@ -20,12 +20,20 @@ for name in $(grep -oE '\[bấm thử [^]]*\]' <<< "${MESSAGE:-}" | grep -oE 'te
 done
 [ ${#only[@]} -eq 0 ] || only+=("-only-testing:DatBikeUITests/BamThuTests/test1MoLanDau")
 
-status=0
+# Bài nào kẹt quá 4 phút thì bỏ qua bài đó. Cả loạt quá 17 phút thì dừng, để còn giờ in ảnh ra log.
+(sleep 1020 && echo "QUA-GIO" && pkill -INT xcodebuild) &
+watchdog=$!
+results="error:|Test Case .*(started|passed|failed)|\*\* TEST"
+set +e
 xcodebuild test ${only[@]+"${only[@]}"} \
   -project DatBike.xcodeproj -scheme DatBike -configuration Debug \
   -destination "id=$phone" -derivedDataPath build-sim -parallel-testing-enabled NO \
-  > "$RUNNER_TEMP/bam-thu.log" 2>&1 || status=$?
-grep -E "error:|Test Case .*(passed|failed)|\*\* TEST" "$RUNNER_TEMP/bam-thu.log" || tail -60 "$RUNNER_TEMP/bam-thu.log"
+  -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+  2>&1 | tee "$RUNNER_TEMP/bam-thu.log" | grep --line-buffered -E "$results"
+status=${PIPESTATUS[0]}
+kill "$watchdog" 2> /dev/null
+set -e
+grep -qE "$results" "$RUNNER_TEMP/bam-thu.log" || tail -60 "$RUNNER_TEMP/bam-thu.log"
 grep -A 120 "DANG-HIEN" "$RUNNER_TEMP/bam-thu.log" | cut -c1-200 || true
 
 # App đã nói những câu nào, lúc nào.

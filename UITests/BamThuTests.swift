@@ -765,7 +765,8 @@ final class BamThuTests: XCTestCase {
         func button(_ title: String) -> XCUIElement? {
             let screen = app.frame
             return app.buttons.matching(identifier: title).allElementsBoundByIndex.first {
-                $0.frame.minX >= 0 && $0.frame.maxX <= screen.maxX && $0.isHittable
+                let frame = $0.frame
+                return frame.minX >= 0 && frame.maxX <= screen.maxX && $0.isHittable
             }
         }
         func tap(_ title: String, line: UInt = #line) {
@@ -781,11 +782,11 @@ final class BamThuTests: XCTestCase {
         }
         func forget() {
             tap("Quên xe")
-            let sure = app.buttons.matching(identifier: "Quên xe").element(boundBy: 1)
-            XCTAssert(sure.waitForExistence(timeout: 3), "phải hỏi lại trước khi quên")
+            let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Quên xe này?'")).firstMatch
+            XCTAssert(question.waitForExistence(timeout: 3), "phải hỏi lại trước khi quên")
             sleep(1)
             shoot("j-hoi-quen-xe")
-            sure.tap()
+            app.buttons.matching(identifier: "Quên xe").allElementsBoundByIndex.last?.tap()
         }
 
         app.launchArguments = ["-xe-gia", "tot"]
