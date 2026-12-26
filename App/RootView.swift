@@ -8,6 +8,10 @@ struct RootView: View {
     @GestureState(resetTransaction: Transaction(animation: .smooth(duration: 0.3)))
     private var drag: CGFloat = 0
     @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityVoiceOverEnabled) private var isReadAloud
+    /// Kéo trang xuống thì ẩn thanh tab cho rộng chỗ, kéo lên hoặc tới đáy thì hiện lại.
+    @State private var isBarHidden = false
+    @State private var bar = BarRules()
     @State private var tripsSliders = SliderAreas()
     @State private var settingsSliders = SliderAreas()
 
@@ -30,6 +34,10 @@ struct RootView: View {
                         Spacer()
                         TabBar(selection: $model.tab, width: width - 32, isRecording: model.trips.isRecording)
                             .padding(.bottom, 4)
+                            .offset(y: isBarHidden ? 110 : 0)
+                            .opacity(isBarHidden ? 0 : 1)
+                            .allowsHitTesting(!isBarHidden)
+                            .animation(.smooth(duration: 0.3), value: isBarHidden)
                     }
                     .ignoresSafeArea(.keyboard)
                     .transition(.opacity)
@@ -59,6 +67,7 @@ struct RootView: View {
             if phase == .active { model.powerNotice.clear() }
             model.setForeground(phase != .background)
         }
+        .onChange(of: model.tab) { isBarHidden = false }
         .onChange(of: model.isMapShown, initial: true) { _, isShown in
             if !isShown { model.finishEditing() }
             map.setVisible(isShown)
@@ -70,6 +79,16 @@ struct RootView: View {
     ) -> some View {
         content()
             .environment(\.sliderAreas, sliders)
+            .onScrollGeometryChange(for: BarRule.Spot.self) {
+                BarRule.Spot(
+                    offset: $0.contentOffset.y + $0.contentInsets.top,
+                    end: $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom - $0.containerSize.height)
+            } action: { _, spot in
+                let hides = bar.rules[tab, default: BarRule()].moved(to: spot)
+                // Đang nghe đọc màn hình thì không ẩn, vì lúc đó không kéo trang bằng một ngón được.
+                guard let hides, tab == model.tab, !(hides && isReadAloud), hides != isBarHidden else { return }
+                isBarHidden = hides
+            }
             .coordinateSpace(.named(SliderAreas.space))
             .offset(x: offset(of: tab, width: width))
             .simultaneousGesture(swipe(width: width, sliders: sliders))
@@ -103,6 +122,12 @@ struct RootView: View {
                 model.tab = AppTab.pages[next]
             }
     }
+}
+
+/// Mỗi trang nhớ riêng đang kéo tới đâu. Để trong class cho khỏi vẽ lại màn hình theo từng nhịp kéo.
+@MainActor
+private final class BarRules {
+    var rules: [AppTab: BarRule] = [:]
 }
 
 /// Chỗ của các thanh kéo ngang trong một tab. Kéo từ đó là chỉnh số, không phải vuốt chuyển tab.

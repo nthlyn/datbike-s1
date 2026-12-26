@@ -33,6 +33,7 @@ File đi kèm: `mau_giao_dien.html` (trang demo bấm được: phần Kế ho�
 - Tối giản và rõ. Bám theo `mau_giao_dien.html`. Lin thích bo tròn, chê bản cũ "mập" vì thành phần to quá: giữ tròn, thu nhỏ, viền mảnh, chữ từ 14px, vùng chạm từ 44px (nút nhìn nhỏ hơn được).
 - Bo góc theo thang của Matte Sculpt (https://stringers.io/en/styles/matte-sculpt/, Lin chốt 24/12): khung ngang hết màn và khung nổi 26, ô chia ba 24, ô trong danh sách 22, ô nhập 16, đầu cột biểu đồ 3; nút, thanh tab, thanh chọn bo hết cỡ. Chỉ lấy bo góc, không lấy màu và chữ của mẫu đó.
 - Tông xanh rêu, hiệu ứng kính SwiftUI thật. Thanh tab nổi 5 icon tô đặc, không chữ, dài bằng các thẻ: Xe (cam), Pin (xanh lá), Bản đồ (xanh dương), Hành trình (vàng), Cài đặt (tím). Tới bản 1.7 thì Bản đồ còn nằm trong Hành trình; 26/12 Lin muốn 5 tab cho thanh dài ra, cân đối. Thanh tab có sẵn của iOS 26 không tô riêng màu icon chưa chọn được, nên tự vẽ bằng `glassEffect` (`TabBar` trong `App/RootView.swift`).
+- Kéo trang xuống thì thanh tab ẩn, kéo ngược lên, tới đáy hoặc qua tab khác thì hiện lại (Lin xin 26/12). Ở bản đồ thì luôn hiện.
 - Vuốt trái/phải để chuyển tab, từ Pin qua thẳng Hành trình. Bản đồ thì phải bấm mới vào, vì kéo ở đó là dời bản đồ (Lin góp ý 24/12, sau khi cài bản 1.2). Kéo thanh % pin không được chuyển tab.
 - Xóa trạm nằm trong Sửa. Xóa trạm hay chuyến đều có "Hoàn tác" 6 giây.
 - Tab Xe có 3 trạng thái chính: Đã nối, Xe ở xa, Chưa ghép. Tạm ngắt và Đã ngắt thì giống Xe ở xa, chỉ còn số cũ, kèm nút Nối lại.

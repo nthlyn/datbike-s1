@@ -426,6 +426,21 @@ check(balance.alerts(after: nextCharge.addingTimeInterval(10 * 86400), count: 1,
 balance.weeks = 3
 check(balance.due(calendar: saigon) == nextCharge.addingTimeInterval(14 * 86400), "đổi chu kỳ thành 3 tuần")
 
+print("Ẩn hiện thanh tab")
+/// Kéo qua từng chỗ, trả về thanh tab đang ẩn hay không.
+func isHidden(after offsets: [Double], end: Double = 600) -> Bool {
+    var rule = BarRule(), hidden = false
+    for offset in offsets { hidden = rule.moved(to: .init(offset: offset, end: end)) ?? hidden }
+    return hidden
+}
+check(!isHidden(after: [0, 6, 14]) && isHidden(after: [0, 6, 14, 22, 40]), "kéo xuống một đoạn mới ẩn")
+check(isHidden(after: [0, 60, 200, 194]) && !isHidden(after: [0, 60, 200, 195, 180]), "kéo lên một đoạn mới hiện")
+check(isHidden(after: [0, 200, 180, 186, 200]), "đang hiện, kéo xuống lại thì ẩn")
+check(isHidden(after: [0, 200, 195, 205, 198, 206]), "tay rung thì không chớp")
+check(!isHidden(after: [0, 300, 560, 595]) && !isHidden(after: [0, 300, 560, 640, 612, 600]), "tới đáy thì hiện, nảy lại cũng không ẩn")
+check(!isHidden(after: [0, 200, 100, 4]) && !isHidden(after: [0, -60, -20, 0]), "về đầu trang thì hiện")
+check(!isHidden(after: [0, 14, 28], end: 30) && !isHidden(after: [0, 0], end: 0), "trang ngắn thì không ẩn")
+
 print("Cách viết")
 var hanoi = Calendar(identifier: .gregorian)
 hanoi.timeZone = TimeZone(identifier: "Asia/Ho_Chi_Minh")!
