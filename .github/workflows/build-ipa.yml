@@ -25,7 +25,7 @@ concurrency:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 15
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
@@ -74,10 +74,33 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      # Tốn thêm vài phút máy macOS, nên chỉ chạy khi lời nhắn commit có [bấm thử].
-      # Chỉ chạy lại vài bài: [bấm thử testAGhiChuyen testBThemAnh].
+  # Chỉ chạy khi lời nhắn commit có [bấm thử]. Chạy vài bài thôi: [bấm thử testAGhiChuyen testBThemAnh].
+  # Tách khỏi phần build để bấm thử có hỏng thì vẫn có .ipa, và chia hai máy cho nhanh.
+  bam-thu:
+    if: contains(github.event.head_commit.message, '[bấm thử')
+    runs-on: macos-26
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lấy ONNX Runtime
+        run: Vendor/lay-onnxruntime.sh
+
+      # Giới hạn giờ ở từng bước, không để cả job quá giờ: job quá giờ thì GitHub không cho xem log.
       - name: Bấm thử trên iPhone giả lập
-        if: contains(github.event.head_commit.message, '[bấm thử')
+        timeout-minutes: 25
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
+          PART: ${{ matrix.part }}
         run: .github/bam-thu.sh
+
+      - name: In ảnh vào log
+        if: always()
+        timeout-minutes: 3
+        run: .github/in-anh.sh
