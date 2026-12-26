@@ -259,7 +259,8 @@ final class BamThuTests: XCTestCase {
     func test7DoiTab() {
         launch(at: shop)
         openTab("Cài đặt")
-        XCTAssert(app.buttons["Xuất file"].waitForExistence(timeout: 5))
+        let first = app.staticTexts["Kết nối xe"]
+        XCTAssert(first.waitForExistence(timeout: 5))
         XCTAssert(app.staticTexts["Nhắc khi vượt 70 km/h"].exists)
         app.buttons["60 km/h"].tap()
         XCTAssert(app.staticTexts["Nhắc khi vượt 60 km/h"].waitForExistence(timeout: 3), "đổi mức tốc độ")
@@ -269,7 +270,7 @@ final class BamThuTests: XCTestCase {
         XCTAssert(app.buttons["Ghi chuyến mới"].isHittable, "vuốt phải về Hành trình, không vào bản đồ")
         app.swipeLeft()
         sleep(1)
-        XCTAssert(app.buttons["Xuất file"].isHittable, "vuốt trái qua Cài đặt")
+        XCTAssert(first.isHittable, "vuốt trái qua Cài đặt")
         app.swipeRight()
         sleep(1)
         app.swipeRight()
@@ -416,6 +417,7 @@ final class BamThuTests: XCTestCase {
         openTab("Cài đặt")
         let download = app.buttons["Tải"]
         XCTAssert(download.waitForExistence(timeout: 5))
+        reveal(download)
         shoot("d-chua-tai")
         download.tap()
         XCTAssert(app.buttons["Thôi"].waitForExistence(timeout: 5))
@@ -430,6 +432,7 @@ final class BamThuTests: XCTestCase {
         app.launch()
         openTab("Cài đặt")
         XCTAssert(listen.waitForExistence(timeout: 5), "mở lại app vẫn còn giọng")
+        reveal(listen)
         listen.tap()
         sleep(5)
     }
@@ -438,6 +441,7 @@ final class BamThuTests: XCTestCase {
     func testDXoaGiong() {
         app.launch()
         openTab("Cài đặt")
+        reveal(app.buttons["Xóa"])
         app.buttons["Xóa"].tap()
         shoot("d-hoi-xoa")
         app.buttons["Xóa giọng"].tap()
@@ -564,14 +568,17 @@ final class BamThuTests: XCTestCase {
         shoot("f-pin-tat-ca")
         app.swipeUp()
         sleep(1)
-        shoot("f-suc-khoe-pin")
+        shoot("f-pin-ben-duoi")
+        app.swipeDown()
+        app.swipeDown()
+        sleep(1)
         let cell = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Cell 23,'")).firstMatch
         XCTAssertFalse(cell.exists, "chưa bấm thì không hiện từng cell")
         app.buttons["Xem 23 cell"].tap()
         XCTAssert(cell.waitForExistence(timeout: 3))
-        app.swipeUp()
         sleep(1)
         shoot("f-tung-cell")
+        reveal(app.buttons["Ẩn 23 cell"])
         app.buttons["Ẩn 23 cell"].tap()
         XCTAssert(app.buttons["Xem 23 cell"].waitForExistence(timeout: 3))
         XCTAssert(cell.waitForNonExistence(timeout: 3))
@@ -677,8 +684,7 @@ final class BamThuTests: XCTestCase {
         openTab("Cài đặt")
         let reports = app.switches["Báo khi xe bật hoặc tắt"]
         XCTAssert(reports.waitForExistence(timeout: 5))
-        for _ in 1...3 { app.swipeUp(velocity: .fast) }
-        sleep(1)
+        reveal(reports)
         shoot("h-cai-dat")
         reports.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         let allow = phone.buttons["Allow"]
@@ -795,8 +801,6 @@ final class BamThuTests: XCTestCase {
         if app.buttons["Nối xe thật"].waitForExistence(timeout: 3) { app.buttons["Nối xe thật"].tap() }
         XCTAssert(app.buttons["Chép kết quả"].waitForExistence(timeout: 10))
         openTab("Cài đặt")
-        sleep(1)
-        app.swipeUp()
         waits(for: "Tạm ngắt")
         sleep(1)
         shoot("j-dang-noi")
@@ -875,6 +879,7 @@ final class BamThuTests: XCTestCase {
     func test8XuatNhapFile() {
         launch(at: shop)
         openTab("Cài đặt")
+        reveal(app.buttons["Xuất file"])
         app.buttons["Xuất file"].tap()
         sleep(4)
         shoot("8-xuat")
@@ -899,6 +904,21 @@ final class BamThuTests: XCTestCase {
     }
 
     // MARK: Đồ dùng chung
+
+    /// Kéo trang tới khi thấy trọn nút, không nằm dưới thanh tab hay sát mép trên.
+    private func reveal(_ element: XCUIElement) {
+        for _ in 0..<10 {
+            let frame = element.frame
+            if frame.maxY > app.frame.maxY - 110 {
+                drag(from: 0.65, to: 0.4)
+            } else if frame.minY < 70 {
+                drag(from: 0.4, to: 0.65)
+            } else {
+                break
+            }
+            usleep(600_000)
+        }
+    }
 
     private var trip: XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Chuyến ' AND label != 'Chuyến đi'")).firstMatch

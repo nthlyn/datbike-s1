@@ -23,11 +23,20 @@ struct SettingsScreen: View {
                         .card()
                 }
 
+                // Hay dùng thì ở trên, làm một lần rồi thôi thì ở dưới.
+                heading("Kết nối xe")
+                ConnectionCard(model: model)
+
                 heading("Cảnh báo")
                 SpeedWarningCard(warning: model.tracker.warning)
 
-                heading("Giọng đọc")
-                VoiceCard(speaker: model.tracker.speaker)
+                DemoNote(text: "Báo bật tắt và xi nhan chạy thật khi đọc được đồng hồ xe. Mục Tự động là của xe demo, chưa chạy thật.") {}
+                    .padding(.top, 12)
+                heading("Báo qua điện thoại")
+                AlertsCard(notice: model.powerNotice, blinker: model.blinker)
+
+                heading("Tự động")
+                AutomationCard(bike: model.bike)
 
                 heading("Dữ liệu")
 
@@ -69,16 +78,8 @@ struct SettingsScreen: View {
                 }
                 .card()
 
-                heading("Kết nối xe")
-                ConnectionCard(model: model)
-
-                DemoNote(text: "Mục Tự động là của xe demo, chưa chạy thật. Báo bật tắt và xi nhan chạy thật khi đọc được đồng hồ xe.") {}
-                    .padding(.top, 12)
-                heading("Tự động")
-                AutomationCard(bike: model.bike)
-
-                heading("Báo qua điện thoại")
-                AlertsCard(notice: model.powerNotice, blinker: model.blinker)
+                heading("Giọng đọc")
+                VoiceCard(speaker: model.tracker.speaker)
 
                 VStack(spacing: 4) {
                     Text("Bản \(AppVersion.version), build \(AppVersion.build)")

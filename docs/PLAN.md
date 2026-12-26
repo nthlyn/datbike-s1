@@ -38,6 +38,7 @@ File đi kèm: `mau_giao_dien.html` (trang demo bấm được: phần Kế ho�
 - Xóa trạm nằm trong Sửa. Xóa trạm hay chuyến đều có "Hoàn tác" 6 giây.
 - Tab Xe có 3 trạng thái chính: Đã nối, Xe ở xa, Chưa ghép. Tạm ngắt và Đã ngắt thì giống Xe ở xa, chỉ còn số cũ, kèm nút Nối lại.
 - Số của từng cell nằm trong thẻ Sức khỏe pin, bấm "Xem 23 cell" mới xổ ra, bấm lần nữa thì ẩn (Lin muốn vậy cho gọn, 26/12).
+- Lin muốn (26/12): tab Pin để Sức khỏe pin ngay dưới Đang sạc; Cài đặt xếp cái hay dùng ở trên, ít quan trọng ở dưới: Kết nối xe, Cảnh báo, Báo qua điện thoại, Tự động, Dữ liệu, Giọng đọc.
 - Cài đặt có mục Kết nối xe (Lin xin 26/12, theo app EVBike). Chưa từng nối xe thật thì mục này là của xe demo:
   - Tạm ngắt: nhả xe cho máy khác nối, vì một lúc xe chỉ nối một điện thoại. Rời app rồi mở lại là tự nối.
   - Ngắt kết nối: không tự nối nữa, tới khi bấm Nối lại. Xe vẫn được nhớ.

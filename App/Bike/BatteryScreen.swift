@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tab Pin: đang sạc, lịch sử pin và quãng đường, sức khỏe pin, nhắc sạc cân bằng cell.
+/// Tab Pin: đang sạc, sức khỏe pin, lịch sử pin và quãng đường, nhắc sạc cân bằng cell.
 struct BatteryScreen: View {
     let model: AppModel
     @State private var period = HistoryPeriod.week
@@ -29,10 +29,10 @@ struct BatteryScreen: View {
                     if bike.isCharging {
                         ChargingCard(bike: bike).transition(.opacity)
                     }
-                    history(DemoBike.history(period))
                     HealthCard(
                         isGood: bike.health.isGood, capacity: "\(bike.health.capacity)%", cycles: bike.health.cycles,
                         cells: bike.reading.cells)
+                    history(DemoBike.history(period))
                     Text("Các số ở trên là của xe demo")
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.sub)
