@@ -39,7 +39,7 @@ File đi kèm: `mau_giao_dien.html` (trang demo bấm được: phần Kế ho�
 - Tab Xe có 3 trạng thái chính: Đã nối, Xe ở xa, Chưa ghép. Tạm ngắt và Đã ngắt thì giống Xe ở xa, chỉ còn số cũ, kèm nút Nối lại.
 - Số của từng cell nằm trong thẻ Sức khỏe pin, bấm "Xem 23 cell" mới xổ ra, bấm lần nữa thì ẩn (Lin muốn vậy cho gọn, 26/12).
 - Tab Pin: Sức khỏe pin nằm ngay dưới Đang sạc (Lin xin 26/12).
-- Cài đặt là danh mục, bấm vào mục nào mới xem mục đó cho khỏi lướt (Lin xin 26/12, theo app EVBike). Hay dùng ở trên: SmartKey, Kết nối xe, Thông báo và cảnh báo, Hành trình và dữ liệu, Giọng đọc, Về app. SmartKey là phần tự bật khi gần, tự tắt khi xa, trước gọi là Tự động.
+- Cài đặt là danh mục, bấm vào mục nào mới xem mục đó cho khỏi lướt (Lin xin 26/12, theo app EVBike). Hay dùng ở trên: SmartKey, Kết nối xe, Thông báo và cảnh báo, Hành trình và dữ liệu, Giọng đọc, Về app. Các mục giãn đều cho lấp hết trang, không để trống mảng dưới. SmartKey là phần tự bật khi gần, tự tắt khi xa, trước gọi là Tự động.
 - Cài đặt có mục Kết nối xe (Lin xin 26/12, theo app EVBike). Chưa từng nối xe thật thì mục này là của xe demo:
   - Tạm ngắt: nhả xe cho máy khác nối, vì một lúc xe chỉ nối một điện thoại. Rời app rồi mở lại là tự nối.
   - Ngắt kết nối: không tự nối nữa, tới khi bấm Nối lại. Xe vẫn được nhớ.

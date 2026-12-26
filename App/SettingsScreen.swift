@@ -37,6 +37,10 @@ struct SettingsScreen: View {
     @State private var importing = false
     @State private var pending: Backup?
 
+    private static let top: CGFloat = 12
+    /// Chừa chỗ cho thanh tab.
+    private static let bottom: CGFloat = 70
+
     var body: some View {
         ScrollView {
             ZStack(alignment: .top) {
@@ -47,13 +51,13 @@ struct SettingsScreen: View {
                     }
                     .transition(.move(edge: .trailing).combined(with: .opacity))
                 } else {
-                    VStack(alignment: .leading, spacing: 9) { list }
+                    list
                         .transition(.move(edge: .leading).combined(with: .opacity))
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.top, 12)
-            .padding(.bottom, 80)
+            .padding(.top, Self.top)
+            .padding(.bottom, Self.bottom)
         }
         .animation(.smooth(duration: 0.3), value: model.openSetting)
         .scrollBounceBehavior(.basedOnSize)
@@ -71,19 +75,39 @@ struct SettingsScreen: View {
 
     // MARK: Danh mục
 
-    @ViewBuilder
     private var list: some View {
-        Text("Cài đặt")
-            .font(.system(size: 24, weight: .bold))
-            .foregroundStyle(Theme.ink)
-            .frame(minHeight: 32)
-        if let problem = model.loadProblem {
-            Text("\(problem) Danh sách đang thấy là danh sách có sẵn, app chưa ghi đè gì lên file cũ. Vào Hành trình và dữ liệu, nhập file sao lưu để dùng tiếp.")
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.danger)
-                .card()
+        let margins = Self.top + Self.bottom, least: CGFloat = model.loadProblem == nil ? 510 : 670
+        return VStack(alignment: .leading, spacing: 9) {
+            Text("Cài đặt")
+                .font(.system(size: 24, weight: .bold))
+                .foregroundStyle(Theme.ink)
+                .frame(minHeight: 32)
+            if let problem = model.loadProblem {
+                Text("\(problem) Danh sách đang thấy là danh sách có sẵn, app chưa ghi đè gì lên file cũ. Vào Hành trình và dữ liệu, nhập file sao lưu để dùng tiếp.")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.danger)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .card()
+            }
+            heading("Xe").padding(.top, 2)
+            rows([.smartKey, .connection])
+            heading("App").padding(.top, 9)
+            rows([.alerts, .data, .voice, .about])
         }
-        ForEach(SettingsSection.allCases, id: \.self) { section in
+        // Các mục giãn đều cho lấp từ tiêu đề xuống thanh tab. Máy nhỏ quá thì kéo trang.
+        .containerRelativeFrame(.vertical, alignment: .top) { height, _ in max(height - margins, least) }
+    }
+
+    private func heading(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(Theme.sub)
+            .padding(.horizontal, 6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func rows(_ sections: [SettingsSection]) -> some View {
+        ForEach(sections, id: \.self) { section in
             Button { model.openSetting = section } label: {
                 SectionRow(section: section, detail: detail(of: section))
             }
@@ -286,10 +310,11 @@ private struct SectionRow: View {
             section.icon
                 .font(.system(size: 19, weight: .medium))
                 .foregroundStyle(Theme.accent)
-                .frame(width: 26)
-            VStack(alignment: .leading, spacing: 1) {
+                .frame(width: 42, height: 42)
+                .background(Theme.accent.opacity(0.12), in: .rect(cornerRadius: 14))
+            VStack(alignment: .leading, spacing: 2) {
                 Text(section.title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                 Text(detail)
                     .font(.system(size: 14))
@@ -301,8 +326,10 @@ private struct SectionRow: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Theme.sub)
         }
-        .frame(minHeight: 50)
-        .card()
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, minHeight: 60, maxHeight: 92)
+        .background(Theme.card, in: .rect(cornerRadius: 26))
+        .overlay { RoundedRectangle(cornerRadius: 26).stroke(Theme.line) }
     }
 }
 
