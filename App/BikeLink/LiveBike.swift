@@ -113,7 +113,7 @@ private struct StepsCard: View {
             if case .failed = link.marks[.find] { hint("Bật xe, đứng sát xe, tắt hẳn app khác đang nối xe rồi thử lại.") }
             if link.phase == .waiting { hint("Xe chưa ở gần. Để app mở, xe bật gần đây là tự nối.") }
             CardSeparator()
-            hint("Đọc theo cách của DuBike, chưa ai thử trên xe 1.15. So số ở đây với đồng hồ xe.")
+            hint("Đọc theo cách của DuBike, chưa ai thử trên xe 1.15. So số với đồng hồ xe, rồi bấm Chép kết quả gửi Claude.")
         }
         .padding(.vertical, 8)
         .card()
