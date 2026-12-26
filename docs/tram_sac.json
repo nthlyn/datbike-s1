@@ -1,0 +1,452 @@
+[
+ {
+  "id": "tram-001",
+  "ten": "Cafe pha máy Quỳnh Như",
+  "loai": "quan_nuoc",
+  "lat": 9.8813025,
+  "lng": 105.5992927,
+  "ghi_chu": "",
+  "dia_chi": "QL61C, Tân Hòa, Cần Thơ"
+ },
+ {
+  "id": "tram-002",
+  "ten": "Quán ăn Kiều Oanh",
+  "loai": "quan_an",
+  "lat": 9.995314,
+  "lng": 105.7572794,
+  "ghi_chu": "",
+  "dia_chi": "Cái Răng, Cần Thơ"
+ },
+ {
+  "id": "tram-005",
+  "ten": "Ghim đã thả",
+  "loai": "quan_nuoc",
+  "lat": 10.0875425,
+  "lng": 105.8686814,
+  "ghi_chu": "Quán nước mía",
+  "dia_chi": "Song Phú, Vĩnh Long"
+ },
+ {
+  "id": "tram-007",
+  "ten": "Cà Phê Dương Trang",
+  "loai": "quan_an",
+  "lat": 10.3592222,
+  "lng": 105.9701716,
+  "ghi_chu": "Quán bún rêu",
+  "dia_chi": "Mỹ Đức Tây, Đồng Tháp"
+ },
+ {
+  "id": "tram-008",
+  "ten": "Dalat Joy Hotel",
+  "loai": "khach_san",
+  "lat": 11.9429943,
+  "lng": 108.4352296,
+  "ghi_chu": "",
+  "dia_chi": "14 Ba Tháng Hai, Đà Lạt"
+ },
+ {
+  "id": "tram-009",
+  "ten": "Nhà Hàng Liên Thành Đạt",
+  "loai": "quan_an",
+  "lat": 11.6204869,
+  "lng": 108.2320956,
+  "ghi_chu": "",
+  "dia_chi": "264 QL20, Di Linh, Lâm Đồng"
+ },
+ {
+  "id": "tram-010",
+  "ten": "Cơm Niêu Thuận Phát 6",
+  "loai": "quan_an",
+  "lat": 11.4098021,
+  "lng": 107.5722298,
+  "ghi_chu": "",
+  "dia_chi": "Đèo Chuối, Đạ Huoai, Lâm Đồng"
+ },
+ {
+  "id": "tram-011",
+  "ten": "Đồ Gỗ Mạnh Thắng",
+  "loai": "quan_nuoc",
+  "lat": 10.5672211,
+  "lng": 106.4231603,
+  "ghi_chu": "Tiệm nước mía sạc 7k/h nước mía 15k",
+  "dia_chi": "448 QL1A, Tân An, Long An"
+ },
+ {
+  "id": "tram-012",
+  "ten": "Đại Lý Vé Số Mai Hữu Ánh",
+  "loai": "quan_an",
+  "lat": 10.1363316,
+  "lng": 105.9183219,
+  "ghi_chu": "Chạy tới tý tới quán cơm",
+  "dia_chi": "QL1A, Song Phú, Vĩnh Long"
+ },
+ {
+  "id": "tram-013",
+  "ten": "Cà Phê Tân Hương",
+  "loai": "quan_nuoc",
+  "lat": 10.4817558,
+  "lng": 106.36648,
+  "ghi_chu": "",
+  "dia_chi": "Châu Thành, Tiền Giang"
+ },
+ {
+  "id": "tram-014",
+  "ten": "Dat Bike Vũng Tàu",
+  "loai": "khac",
+  "lat": 10.355238,
+  "lng": 107.0840396,
+  "ghi_chu": "",
+  "dia_chi": "288 Lê Hồng Phong, Vũng Tàu"
+ },
+ {
+  "id": "tram-015",
+  "ten": "Cà phê thanh Nga",
+  "loai": "quan_nuoc",
+  "lat": 10.4230792,
+  "lng": 106.3405366,
+  "ghi_chu": "",
+  "dia_chi": "399 QL1A, Châu Thành, Tiền Giang"
+ },
+ {
+  "id": "tram-016",
+  "ten": "Điện Nước Nguyễn Liếng 2",
+  "loai": "quan_an",
+  "lat": 9.9851662,
+  "lng": 105.7313209,
+  "ghi_chu": "Tiệm cơm",
+  "dia_chi": "QL61C, Phong Điền, Cần Thơ"
+ },
+ {
+  "id": "tram-017",
+  "ten": "Salus healthy",
+  "loai": "khac",
+  "lat": 16.064997,
+  "lng": 108.2220365,
+  "ghi_chu": "",
+  "dia_chi": "51 Thái Phiên, Đà Nẵng"
+ },
+ {
+  "id": "tram-018",
+  "ten": "Cà Phê Trung Hoa",
+  "loai": "quan_nuoc",
+  "lat": 12.7016615,
+  "lng": 109.2296531,
+  "ghi_chu": "",
+  "dia_chi": "113 Lê Hồng Phong, Vạn Giã, Khánh Hòa"
+ },
+ {
+  "id": "tram-019",
+  "ten": "Nhà Trọ Tôn Phương",
+  "loai": "khach_san",
+  "lat": 10.2111094,
+  "lng": 103.9989091,
+  "ghi_chu": "",
+  "dia_chi": "6X6X+CPG, Đường Suối Tiên, Phú Quốc, An Giang"
+ },
+ {
+  "id": "tram-020",
+  "ten": "Hotel Minh Kiều",
+  "loai": "khach_san",
+  "lat": 10.3560728,
+  "lng": 106.3619403,
+  "ghi_chu": "",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-021",
+  "ten": "Khách Sạn Minh Hoàng",
+  "loai": "khach_san",
+  "lat": 10.3378143,
+  "lng": 107.0907822,
+  "ghi_chu": "",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-022",
+  "ten": "Amigo Hue Hotel",
+  "loai": "khach_san",
+  "lat": 16.4703452,
+  "lng": 107.5943197,
+  "ghi_chu": "",
+  "dia_chi": "66/3 Lê Lợi, Phú Hội, Huế, Thành phố Huế"
+ },
+ {
+  "id": "tram-023",
+  "ten": "Jolie Villa",
+  "loai": "khach_san",
+  "lat": 15.8906758,
+  "lng": 108.3220636,
+  "ghi_chu": "",
+  "dia_chi": "14 Lưu Trọng Lư, Tân An, Hội An, Quảng Nam 560000"
+ },
+ {
+  "id": "tram-024",
+  "ten": "Coralina Hotel & Spa Tuy Hòa",
+  "loai": "khach_san",
+  "lat": 13.1000332,
+  "lng": 109.3159623,
+  "ghi_chu": "",
+  "dia_chi": "335 Lê Duẩn, Phường7, Tuy Hòa, Phú Yên"
+ },
+ {
+  "id": "tram-025",
+  "ten": "Khách sạn Kim Ngân",
+  "loai": "khach_san",
+  "lat": 22.4902118,
+  "lng": 103.9771454,
+  "ghi_chu": "250k 300k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-026",
+  "ten": "Sakura House Vườn Đào",
+  "loai": "khach_san",
+  "lat": 20.780278,
+  "lng": 104.6593361,
+  "ghi_chu": "250k + phụ thu",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-027",
+  "ten": "Khách Sạn Cosy Sơn La",
+  "loai": "khach_san",
+  "lat": 21.3396546,
+  "lng": 103.9102231,
+  "ghi_chu": "300k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-028",
+  "ten": "Nhà nghỉ Phương Tây",
+  "loai": "khach_san",
+  "lat": 21.3341812,
+  "lng": 103.9090941,
+  "ghi_chu": "380k sạc tới 23h",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-029",
+  "ten": "May Nui Homestay",
+  "loai": "khach_san",
+  "lat": 22.3359384,
+  "lng": 103.8370147,
+  "ghi_chu": "350k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-030",
+  "ten": "Phúc hưng hotel",
+  "loai": "khach_san",
+  "lat": 22.3368281,
+  "lng": 103.849203,
+  "ghi_chu": "300k trong tuần, 400k cuối tuần",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-031",
+  "ten": "Tuấn Minh",
+  "loai": "khach_san",
+  "lat": 21.3927732,
+  "lng": 103.011027,
+  "ghi_chu": "200k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-032",
+  "ten": "Nhà Nghỉ Minh An",
+  "loai": "khach_san",
+  "lat": 21.3835274,
+  "lng": 103.0214502,
+  "ghi_chu": "250k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-033",
+  "ten": "Dang's Home",
+  "loai": "khach_san",
+  "lat": 22.4875268,
+  "lng": 103.9649776,
+  "ghi_chu": "300k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-034",
+  "ten": "Khách sạn Bảo Sơn",
+  "loai": "khach_san",
+  "lat": 22.49389,
+  "lng": 103.9694609,
+  "ghi_chu": "350k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-035",
+  "ten": "ToTo-Chan Hotel",
+  "loai": "khach_san",
+  "lat": 23.2776609,
+  "lng": 105.3514123,
+  "ghi_chu": "300k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-036",
+  "ten": "Vân Nam hotel",
+  "loai": "khach_san",
+  "lat": 22.6582965,
+  "lng": 106.2668849,
+  "ghi_chu": "300k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-037",
+  "ten": "Siu Homestay (cho thuê xe máy)",
+  "loai": "khach_san",
+  "lat": 22.6647446,
+  "lng": 106.2611677,
+  "ghi_chu": "250k sạc mỗi lần 50k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-038",
+  "ten": "Dazzling Homestay",
+  "loai": "khach_san",
+  "lat": 23.2755473,
+  "lng": 105.3626971,
+  "ghi_chu": "350k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-039",
+  "ten": "Nhà nghỉ Thu Nụ",
+  "loai": "khach_san",
+  "lat": 23.1644672,
+  "lng": 105.4081971,
+  "ghi_chu": "",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-040",
+  "ten": "SNOW HOTEL MÈO VẠC",
+  "loai": "khach_san",
+  "lat": 23.1626227,
+  "lng": 105.4091511,
+  "ghi_chu": "300k và 350k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-041",
+  "ten": "Nhà nghỉ xuân mai",
+  "loai": "khach_san",
+  "lat": 21.8592639,
+  "lng": 106.7696699,
+  "ghi_chu": "",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-042",
+  "ten": "Nhà Nghỉ Famy (Famy 宾馆 / Famy motel）",
+  "loai": "khach_san",
+  "lat": 21.5227515,
+  "lng": 107.9757965,
+  "ghi_chu": "",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-043",
+  "ten": "Ivy Hotel",
+  "loai": "khach_san",
+  "lat": 20.9567887,
+  "lng": 107.0496963,
+  "ghi_chu": "300k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-044",
+  "ten": "Blue eyes hotel",
+  "loai": "khach_san",
+  "lat": 20.217196,
+  "lng": 105.9522156,
+  "ghi_chu": "",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-045",
+  "ten": "Phong Nha Love Homestay",
+  "loai": "khach_san",
+  "lat": 17.6125717,
+  "lng": 106.3163651,
+  "ghi_chu": "200k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-046",
+  "ten": "Vũ Nhi Hotel",
+  "loai": "khach_san",
+  "lat": 11.9406649,
+  "lng": 108.4348795,
+  "ghi_chu": "",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-047",
+  "ten": "Pupon Villa",
+  "loai": "khach_san",
+  "lat": 15.1301969,
+  "lng": 108.7847967,
+  "ghi_chu": "",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-048",
+  "ten": "Khách sạn PEARL CITY",
+  "loai": "khach_san",
+  "lat": 12.2163219,
+  "lng": 109.1934759,
+  "ghi_chu": "300k",
+  "dia_chi": ""
+ },
+ {
+  "id": "tram-049",
+  "ten": "Khách Sạn Hoa Hướng Dương",
+  "loai": "khach_san",
+  "lat": 10.769566,
+  "lng": 106.626781,
+  "ghi_chu": "",
+  "dia_chi": "57C Đ. Tô Hiệu, Hiệp Tân, Tân Phú, Hồ Chí Minh 700000"
+ },
+ {
+  "id": "tram-050",
+  "ten": "Khách sạn Thuý Nguyễn",
+  "loai": "khach_san",
+  "lat": 9.9100237,
+  "lng": 106.344244,
+  "ghi_chu": "",
+  "dia_chi": "Đường Đồng Khởi nối dài, Trà Vinh, 87000, Việt Nam"
+ },
+ {
+  "id": "tram-051",
+  "ten": "Tri Tôn Hotel",
+  "loai": "khach_san",
+  "lat": 10.4230142,
+  "lng": 105.0033234,
+  "ghi_chu": "",
+  "dia_chi": "39 3 Tháng 2, Khóm 5, Tri Tôn, An Giang, Việt Nam"
+ },
+ {
+  "id": "tram-052",
+  "ten": "Motel Như Ngọc",
+  "loai": "khach_san",
+  "lat": 9.176321,
+  "lng": 105.1586555,
+  "ghi_chu": "",
+  "dia_chi": "22-24 221, K3, Trần Văn Thời, Cà Mau 98000, Việt Nam"
+ },
+ {
+  "id": "tram-053",
+  "ten": "Hotel Sen Việt Bạc Liêu",
+  "loai": "khach_san",
+  "lat": 9.275095,
+  "lng": 105.7251125,
+  "ghi_chu": "",
+  "dia_chi": "86 Ninh Bình, Phường 2, Bạc Liêu, Việt Nam"
+ }
+]

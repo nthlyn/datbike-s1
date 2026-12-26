@@ -1,0 +1,83 @@
+name: Build IPA
+
+# Chỉ build khi code app đổi, hoặc khi bấm "Run workflow" trong tab Actions.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "App/**"
+      - "DatBike.xcodeproj/**"
+      - "DatBike-Info.plist"
+      - "Tests/**"
+      - "UITests/**"
+      - "Vendor/**"
+      - "docs/tram_sac.json"
+      - ".github/workflows/build-ipa.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Chạy thử phần lưu trạm và tính đường
+        run: |
+          swiftc -D DEBUG -swift-version 6 App/Core/*.swift Tests/*.swift -o "$RUNNER_TEMP/thu"
+          "$RUNNER_TEMP/thu" docs/tram_sac.json
+
+      - name: Lấy ONNX Runtime
+        run: Vendor/lay-onnxruntime.sh
+
+      # Repo cũ đã build tới số 37. Đếm tiếp để bản mới luôn có số lớn hơn bản đang cài.
+      - name: Build (chưa ký)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project DatBike.xcodeproj \
+            -scheme DatBike \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=$((GITHUB_RUN_NUMBER + 37)) \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Đóng gói .ipa
+        id: pack
+        run: |
+          app=build/Build/Products/Release-iphoneos/DatBike.app
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")
+          number=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")
+          ipa="DatBikeS1-$version-build$number.ipa"
+          mkdir -p out/Payload
+          cp -R "$app" out/Payload/
+          (cd out && zip -qry "$ipa" Payload)
+          unzip -l "out/$ipa"
+          /usr/libexec/PlistBuddy -c Print "$app/Info.plist"
+          lipo -archs "$app/DatBike"
+          echo "ipa=out/$ipa" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.pack.outputs.ipa }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+
+      # Tốn thêm vài phút máy macOS, nên chỉ chạy khi lời nhắn commit có [bấm thử].
+      # Chỉ chạy lại vài bài: [bấm thử testAGhiChuyen testBThemAnh].
+      - name: Bấm thử trên iPhone giả lập
+        if: contains(github.event.head_commit.message, '[bấm thử')
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: .github/bam-thu.sh

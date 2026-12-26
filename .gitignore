@@ -1,0 +1,8 @@
+build/
+build-sim/
+out/
+*.ipa
+xcuserdata/
+.DS_Store
+Vendor/onnxruntime.xcframework/
+Vendor/COnnxRuntime/onnxruntime_c_api.h
