@@ -70,6 +70,7 @@ struct RootView: View {
             model.setForeground(phase != .background)
         }
         .onChange(of: model.tab) { isBarHidden = false }
+        .onChange(of: model.openSetting) { isBarHidden = false }
         .onChange(of: model.isMapShown, initial: true) { _, isShown in
             if !isShown { model.finishEditing() }
             map.setVisible(isShown)
@@ -112,11 +113,14 @@ struct RootView: View {
         AppTab.pages.firstIndex(of: tab) ?? 0
     }
 
+    /// Đang xem một mục trong Cài đặt thì vuốt phải là về danh mục, không chuyển tab.
+    private var isInsideSetting: Bool { model.page == .settings && model.openSetting != nil }
+
     private func swipe(width: CGFloat, sliders: SliderAreas?) -> some Gesture {
         DragGesture(minimumDistance: 20)
             .updating($drag) { value, drag, _ in
                 let move = value.translation
-                guard sliders?.contain(value.startLocation) != true else { return }
+                guard !isInsideSetting, sliders?.contain(value.startLocation) != true else { return }
                 guard drag != 0 || abs(move.width) > abs(move.height) * 1.2 else { return }
                 let isFirst = model.page == AppTab.pages.first, isLast = model.page == AppTab.pages.last
                 drag = min(max(move.width, isLast ? 0 : -width), isFirst ? 0 : width)
@@ -125,6 +129,10 @@ struct RootView: View {
                 let move = value.translation
                 guard sliders?.contain(value.startLocation) != true else { return }
                 guard abs(move.width) > abs(move.height) * 1.2 else { return }
+                if isInsideSetting {
+                    if move.width > width * 0.2 { model.openSetting = nil }
+                    return
+                }
                 let next = index(of: model.page) + (move.width > 0 ? -1 : 1)
                 guard abs(move.width) > width * 0.3 || abs(value.predictedEndTranslation.width) > width * 0.6,
                       AppTab.pages.indices.contains(next) else { return }

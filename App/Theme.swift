@@ -137,6 +137,28 @@ struct TapButtonStyle: PrimitiveButtonStyle {
     }
 }
 
+/// Nút tròn bằng kính, chỉ có icon.
+struct RoundButton: View {
+    let icon: String
+    let label: String
+    var color = Theme.ink
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(color)
+                .frame(width: 38, height: 38)
+                .glassEffect(.regular.tint(Theme.glass).interactive(), in: .circle)
+                .padding(3)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
 /// Thanh chọn một trong vài mức.
 struct ChoiceBar<Choice: Hashable>: View {
     let choices: [Choice]

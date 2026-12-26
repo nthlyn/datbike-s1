@@ -38,7 +38,8 @@ File đi kèm: `mau_giao_dien.html` (trang demo bấm được: phần Kế ho�
 - Xóa trạm nằm trong Sửa. Xóa trạm hay chuyến đều có "Hoàn tác" 6 giây.
 - Tab Xe có 3 trạng thái chính: Đã nối, Xe ở xa, Chưa ghép. Tạm ngắt và Đã ngắt thì giống Xe ở xa, chỉ còn số cũ, kèm nút Nối lại.
 - Số của từng cell nằm trong thẻ Sức khỏe pin, bấm "Xem 23 cell" mới xổ ra, bấm lần nữa thì ẩn (Lin muốn vậy cho gọn, 26/12).
-- Lin muốn (26/12): tab Pin để Sức khỏe pin ngay dưới Đang sạc; Cài đặt xếp cái hay dùng ở trên, ít quan trọng ở dưới: Kết nối xe, Cảnh báo, Báo qua điện thoại, Tự động, Dữ liệu, Giọng đọc.
+- Tab Pin: Sức khỏe pin nằm ngay dưới Đang sạc (Lin xin 26/12).
+- Cài đặt là danh mục, bấm vào mục nào mới xem mục đó cho khỏi lướt (Lin xin 26/12, theo app EVBike). Hay dùng ở trên: SmartKey, Kết nối xe, Thông báo và cảnh báo, Hành trình và dữ liệu, Giọng đọc, Về app. SmartKey là phần tự bật khi gần, tự tắt khi xa, trước gọi là Tự động.
 - Cài đặt có mục Kết nối xe (Lin xin 26/12, theo app EVBike). Chưa từng nối xe thật thì mục này là của xe demo:
   - Tạm ngắt: nhả xe cho máy khác nối, vì một lúc xe chỉ nối một điện thoại. Rời app rồi mở lại là tự nối.
   - Ngắt kết nối: không tự nối nữa, tới khi bấm Nối lại. Xe vẫn được nhớ.
@@ -53,7 +54,7 @@ File đi kèm: `mau_giao_dien.html` (trang demo bấm được: phần Kế ho�
 
 ## Xe demo (bản 1.6, 26/12)
 - Lin xin xem giao diện thật của phần còn lại theo app mẫu, số lấy theo 1 xe demo. Số bịa nằm hết trong `App/Core/DemoBike.swift`; chỗ giữ trạng thái là `App/Bike/Bike.swift`. Nối được xe thật thì thay hai chỗ này.
-- Chỉ là giao diện: tab Xe, tab Pin (trừ thẻ nhắc cân bằng cell), mục Tự động trong Cài đặt, nút Hú còi, 1 chuyến mẫu có số ODO. Số demo không được đưa vào chỉ đường, ghi chuyến hay tính pin còn lại, vì mấy phần đó dùng để đi thật: % pin ở đó vẫn kéo tay.
+- Chỉ là giao diện: tab Xe, tab Pin (trừ thẻ nhắc cân bằng cell), SmartKey trong Cài đặt, nút Hú còi, 1 chuyến mẫu có số ODO. Số demo không được đưa vào chỉ đường, ghi chuyến hay tính pin còn lại, vì mấy phần đó dùng để đi thật: % pin ở đó vẫn kéo tay.
 - Lin thêm 26/12, lấy ý từ app EVBike:
   - Sạc tới mức nào thì báo: 50% cho lúc dừng giữa đường, 80% ở nhà, chọn được 50 tới 100%. Mới có giao diện, muốn báo thật phải đọc được % pin từ xe.
   - Nhắc sạc đầy theo kỳ để pin tự cân bằng cell. Phần này chạy thật bằng thông báo của iPhone, 19:00 đúng kỳ, không cần nối xe. Lin nhớ hãng dặn 3 tuần một lần, nhưng sách hướng dẫn ghi ít nhất mỗi tuần một lần, sạc tới 100% rồi cắm thêm tối thiểu 1 giờ: https://dat.bike/huong-dan-su-dung-xe-quantum/. App để sẵn 1 tuần, chọn được 1 tới 4 tuần.

@@ -1,6 +1,35 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Các mục trong Cài đặt. Hay dùng thì ở trên, làm một lần rồi thôi thì ở dưới.
+enum SettingsSection: CaseIterable {
+    case smartKey, connection, alerts, data, voice, about
+
+    var title: String {
+        switch self {
+        case .smartKey: "SmartKey"
+        case .connection: "Kết nối xe"
+        case .alerts: "Thông báo và cảnh báo"
+        case .data: "Hành trình và dữ liệu"
+        case .voice: "Giọng đọc"
+        case .about: "Về app"
+        }
+    }
+
+    @ViewBuilder
+    fileprivate var icon: some View {
+        switch self {
+        case .smartKey: Image(systemName: "key")
+        case .connection: Image("icon-xe-may").resizable().frame(width: 24, height: 24)
+        case .alerts: Image(systemName: "bell")
+        case .data: Image(systemName: "folder")
+        case .voice: Image(systemName: "speaker.wave.2")
+        case .about: Image(systemName: "info.circle")
+        }
+    }
+}
+
+/// Danh mục các mục cài đặt, bấm vào mục nào thì mở mục đó.
 struct SettingsScreen: View {
     @Bindable var model: AppModel
 
@@ -10,95 +39,23 @@ struct SettingsScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 9) {
-                Text("Cài đặt")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(Theme.ink)
-                    .frame(minHeight: 32)
-
-                if let problem = model.loadProblem {
-                    Text("\(problem) Danh sách đang thấy là danh sách có sẵn, app chưa ghi đè gì lên file cũ. Nhập file sao lưu để dùng tiếp.")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Theme.danger)
-                        .card()
+            ZStack(alignment: .top) {
+                if let section = model.openSetting {
+                    VStack(alignment: .leading, spacing: 9) {
+                        titleBar(of: section)
+                        content(of: section)
+                    }
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                } else {
+                    VStack(alignment: .leading, spacing: 9) { list }
+                        .transition(.move(edge: .leading).combined(with: .opacity))
                 }
-
-                // Hay dùng thì ở trên, làm một lần rồi thôi thì ở dưới.
-                heading("Kết nối xe")
-                ConnectionCard(model: model)
-
-                heading("Cảnh báo")
-                SpeedWarningCard(warning: model.tracker.warning)
-
-                DemoNote(text: "Báo bật tắt và xi nhan chạy thật khi đọc được đồng hồ xe. Mục Tự động là của xe demo, chưa chạy thật.") {}
-                    .padding(.top, 12)
-                heading("Báo qua điện thoại")
-                AlertsCard(notice: model.powerNotice, blinker: model.blinker)
-
-                heading("Tự động")
-                AutomationCard(bike: model.bike)
-
-                heading("Dữ liệu")
-
-                VStack(spacing: 0) {
-                    row("Trạm sạc đã lưu") {
-                        Text("\(model.book.stations.count)")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(Theme.ink)
-                    }
-                    if !model.trips.trips.isEmpty {
-                        separator
-                        row("Chuyến đi đã lưu") {
-                            Text("\(model.trips.trips.count)")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(Theme.ink)
-                        }
-                    }
-                    separator
-                    row("Sao lưu") {
-                        link("Xuất file", action: startExport)
-                            .fileExporter(
-                                isPresented: Binding { exporting != nil } set: { if !$0 { exporting = nil } },
-                                document: exporting,
-                                contentType: .json,
-                                defaultFilename: Self.fileName(for: .now),
-                                onCompletion: finishExport)
-                    }
-                    separator
-                    row("Khôi phục") {
-                        link("Nhập file") { importing = true }
-                            .fileImporter(isPresented: $importing, allowedContentTypes: [.json], onCompletion: readFile)
-                    }
-                    if model.canUndoImport {
-                        separator
-                        row("Lần nhập trước") {
-                            link("Hoàn tác", action: model.undoImport)
-                        }
-                    }
-                }
-                .card()
-
-                heading("Giọng đọc")
-                VoiceCard(speaker: model.tracker.speaker)
-
-                VStack(spacing: 4) {
-                    Text("Bản \(AppVersion.version), build \(AppVersion.build)")
-                    Text("Bản đồ: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://www.openmaptiles.org/)")
-                    Text("Tìm đường: [Valhalla](https://github.com/valhalla/valhalla), máy chủ [FOSSGIS](https://www.fossgis.de)")
-                    Text("Tìm địa chỉ: [Nominatim](https://nominatim.org)")
-                    Text("Giọng đọc: [KorvaTTS](https://huggingface.co/dogenthq/KorvaTTS)")
-                    Text("Dữ liệu từ [OpenStreetMap](https://www.openstreetmap.org/copyright)")
-                }
-                .font(.system(size: 14))
-                .foregroundStyle(Theme.sub)
-                .tint(Theme.accent)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 14)
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
             .padding(.bottom, 80)
         }
+        .animation(.smooth(duration: 0.3), value: model.openSetting)
         .scrollBounceBehavior(.basedOnSize)
         .screenBackground(tint: 0x1d2a33, from: UnitPoint(x: 0.1, y: 0))
         .confirmationDialog(
@@ -112,18 +69,152 @@ struct SettingsScreen: View {
         }
     }
 
+    // MARK: Danh mục
+
+    @ViewBuilder
+    private var list: some View {
+        Text("Cài đặt")
+            .font(.system(size: 24, weight: .bold))
+            .foregroundStyle(Theme.ink)
+            .frame(minHeight: 32)
+        if let problem = model.loadProblem {
+            Text("\(problem) Danh sách đang thấy là danh sách có sẵn, app chưa ghi đè gì lên file cũ. Vào Hành trình và dữ liệu, nhập file sao lưu để dùng tiếp.")
+                .font(.system(size: 15))
+                .foregroundStyle(Theme.danger)
+                .card()
+        }
+        ForEach(SettingsSection.allCases, id: \.self) { section in
+            Button { model.openSetting = section } label: {
+                SectionRow(section: section, detail: detail(of: section))
+            }
+            .buttonStyle(TapButtonStyle())
+            .accessibilityLabel(section.title)
+            .accessibilityValue(detail(of: section))
+        }
+    }
+
+    private func detail(of section: SettingsSection) -> String {
+        switch section {
+        case .smartKey:
+            switch (model.bike.turnsOnNearby, model.bike.turnsOffFarAway) {
+            case (true, true): "Bật khi gần, tắt khi xa"
+            case (true, false): "Chỉ bật khi lại gần"
+            case (false, true): "Chỉ tắt khi đi xa"
+            case (false, false): "Đang tắt"
+            }
+        case .connection:
+            model.hasRealBike
+                ? "Quantum S1, \(model.link.label.lowercased())" : "Xe demo, \(model.bike.state.label.lowercased())"
+        case .alerts: "Quá tốc độ, bật tắt xe, xi nhan"
+        case .data: "Tự ghi chuyến, sao lưu"
+        case .voice:
+            switch model.tracker.speaker.pack.state {
+            case .missing: "Quỳnh Như, chưa tải"
+            case .downloading: "Quỳnh Như, đang tải"
+            case .ready: "Quỳnh Như"
+            case .failed: "Quỳnh Như, tải bị lỗi"
+            }
+        case .about: "Bản \(AppVersion.version), nguồn bản đồ"
+        }
+    }
+
+    // MARK: Từng mục
+
+    private func titleBar(of section: SettingsSection) -> some View {
+        HStack(spacing: 8) {
+            RoundButton(icon: "chevron.left", label: "Về Cài đặt") { model.openSetting = nil }
+                .padding(.leading, -3)
+            Text(section.title)
+                .font(.system(size: 24, weight: .bold))
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .padding(.vertical, -6)
+    }
+
+    @ViewBuilder
+    private func content(of section: SettingsSection) -> some View {
+        switch section {
+        case .smartKey:
+            SmartKeyCard(bike: model.bike)
+            DemoNote(text: "SmartKey đang là của xe demo, chưa chạy thật.") {}
+        case .connection:
+            ConnectionCard(model: model)
+        case .alerts:
+            SpeedWarningCard(warning: model.tracker.warning)
+            AlertsCard(notice: model.powerNotice, blinker: model.blinker)
+            DemoNote(text: "Báo bật tắt và xi nhan chạy thật khi đọc được đồng hồ xe.") {}
+        case .data:
+            RecordCard(bike: model.bike)
+            dataCard
+        case .voice:
+            VoiceCard(speaker: model.tracker.speaker)
+        case .about:
+            about
+        }
+    }
+
+    private var dataCard: some View {
+        VStack(spacing: 0) {
+            row("Trạm sạc đã lưu") {
+                Text("\(model.book.stations.count)")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+            }
+            if !model.trips.trips.isEmpty {
+                separator
+                row("Chuyến đi đã lưu") {
+                    Text("\(model.trips.trips.count)")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
+                }
+            }
+            separator
+            row("Sao lưu") {
+                link("Xuất file", action: startExport)
+                    .fileExporter(
+                        isPresented: Binding { exporting != nil } set: { if !$0 { exporting = nil } },
+                        document: exporting,
+                        contentType: .json,
+                        defaultFilename: Self.fileName(for: .now),
+                        onCompletion: finishExport)
+            }
+            separator
+            row("Khôi phục") {
+                link("Nhập file") { importing = true }
+                    .fileImporter(isPresented: $importing, allowedContentTypes: [.json], onCompletion: readFile)
+            }
+            if model.canUndoImport {
+                separator
+                row("Lần nhập trước") {
+                    link("Hoàn tác", action: model.undoImport)
+                }
+            }
+        }
+        .card()
+    }
+
+    private var about: some View {
+        VStack(spacing: 4) {
+            Text("Bản \(AppVersion.version), build \(AppVersion.build)")
+            Text("Bản đồ: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://www.openmaptiles.org/)")
+            Text("Tìm đường: [Valhalla](https://github.com/valhalla/valhalla), máy chủ [FOSSGIS](https://www.fossgis.de)")
+            Text("Tìm địa chỉ: [Nominatim](https://nominatim.org)")
+            Text("Giọng đọc: [KorvaTTS](https://huggingface.co/dogenthq/KorvaTTS)")
+            Text("Dữ liệu từ [OpenStreetMap](https://www.openstreetmap.org/copyright)")
+        }
+        .font(.system(size: 14))
+        .foregroundStyle(Theme.sub)
+        .tint(Theme.accent)
+        .frame(maxWidth: .infinity)
+    }
+
     private var question: String {
         let stations = "Thay \(model.book.stations.count) trạm đang có bằng \(pending?.stations.stations.count ?? 0) trạm trong file?"
         let trips = model.trips.newOnes(in: pending?.trips).count
         return trips > 0 ? "\(stations) Thêm \(trips) chuyến đi chưa có trên máy." : stations
-    }
-
-    private func heading(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 14, weight: .medium))
-            .foregroundStyle(Theme.sub)
-            .padding(.top, 12)
-            .padding(.horizontal, 6)
     }
 
     private var separator: some View { CardSeparator() }
@@ -186,6 +277,35 @@ struct SettingsScreen: View {
     }
 }
 
+private struct SectionRow: View {
+    let section: SettingsSection
+    let detail: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            section.icon
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 26)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(section.title)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                Text(detail)
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.sub)
+            }
+            .lineLimit(1)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.sub)
+        }
+        .frame(minHeight: 50)
+        .card()
+    }
+}
+
 /// Một công tắc và mức tốc độ. Tắt thì giấu phần chọn mức.
 private struct SpeedWarningCard: View {
     @Bindable var warning: SpeedWarning
@@ -211,22 +331,13 @@ private struct SpeedWarningCard: View {
     }
 }
 
-/// Tự bật khi lại gần, tự tắt khi đi xa, gần xa là chừng nào, và tự ghi hành trình.
-private struct AutomationCard: View {
+/// Tự bật khi lại gần, tự tắt khi đi xa, và gần xa là chừng nào.
+private struct SmartKeyCard: View {
     @Bindable var bike: Bike
 
     private var needsDistance: Bool { bike.turnsOnNearby || bike.turnsOffFarAway }
 
     var body: some View {
-        VStack(spacing: 9) {
-            power
-            SettingToggle(title: "Tự ghi hành trình", isOn: $bike.recordsTrips)
-                .card(radius: 22)
-        }
-        .animation(.smooth(duration: 0.2), value: needsDistance)
-    }
-
-    private var power: some View {
         VStack(alignment: .leading, spacing: 0) {
             SettingToggle(title: "Bật xe khi lại gần", isOn: $bike.turnsOnNearby)
             CardSeparator()
@@ -242,6 +353,15 @@ private struct AutomationCard: View {
             }
         }
         .card()
+        .animation(.smooth(duration: 0.2), value: needsDistance)
+    }
+}
+
+private struct RecordCard: View {
+    @Bindable var bike: Bike
+
+    var body: some View {
+        SettingToggle(title: "Tự ghi hành trình", isOn: $bike.recordsTrips).card(radius: 22)
     }
 }
 

@@ -61,31 +61,15 @@ struct TripDetail: View {
 
     private var buttons: some View {
         HStack {
-            roundButton("chevron.left", label: "Quay lại", color: Theme.ink, action: onClose)
+            RoundButton(icon: "chevron.left", label: "Quay lại", action: onClose)
             Spacer()
-            roundButton("trash", label: "Xóa chuyến", color: Theme.danger) {
+            RoundButton(icon: "trash", label: "Xóa chuyến", color: Theme.danger) {
                 typing = false
                 onClose()
                 log.remove(trip.id)
             }
         }
         .padding(.horizontal, 13)
-    }
-
-    private func roundButton(
-        _ icon: String, label: String, color: Color, action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(color)
-                .frame(width: 38, height: 38)
-                .glassEffect(.regular.tint(Theme.glass).interactive(), in: .circle)
-                .padding(3)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 
     /// Vuốt sang phải để quay lại, như các app khác.

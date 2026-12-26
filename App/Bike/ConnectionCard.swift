@@ -8,7 +8,7 @@ struct ConnectionCard: View {
 
     private var link: BikeLink { model.link }
     private var bike: Bike { model.bike }
-    private var isReal: Bool { link.isOn || link.saved != nil }
+    private var isReal: Bool { model.hasRealBike }
 
     var body: some View {
         VStack(spacing: 0) {

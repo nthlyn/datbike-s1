@@ -225,24 +225,27 @@ struct LiveBattery: View {
     }
 }
 
+extension BikeLink {
+    /// Đang nối tới đâu, viết ngắn.
+    var label: String {
+        switch phase {
+        case .off: "Đã ngắt"
+        case .working: "Đang nối"
+        case .choosing: "Chọn xe"
+        case .live: telemetry.isEmpty ? "Đã nối, chưa có số" : "Đã nối"
+        case .waiting: "Đang chờ xe"
+        case .paused: "Tạm ngắt"
+        case .failed: "Chưa nối được"
+        }
+    }
+}
+
 /// Xe thật đang ở đâu, hiện ở góc trên tab Xe và trong Cài đặt.
 struct LinkChip: View {
     let link: BikeLink
 
     var body: some View {
-        StatusChip(text: label, color: color)
-    }
-
-    private var label: String {
-        switch link.phase {
-        case .off: "Đã ngắt"
-        case .working: "Đang nối"
-        case .choosing: "Chọn xe"
-        case .live: link.telemetry.isEmpty ? "Đã nối, chưa có số" : "Đã nối"
-        case .waiting: "Đang chờ xe"
-        case .paused: "Tạm ngắt"
-        case .failed: "Chưa nối được"
-        }
+        StatusChip(text: link.label, color: color)
     }
 
     private var color: Color {

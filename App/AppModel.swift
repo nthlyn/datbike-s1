@@ -25,11 +25,17 @@ final class AppModel {
     private(set) var canUndoImport = false
 
     var tab = AppTab.trips {
-        didSet { if tab != .map { page = tab } }
+        didSet {
+            if tab != .map { page = tab }
+            // Đang ở Cài đặt mà bấm lại tab này thì về danh mục.
+            if tab == .settings, oldValue == .settings { openSetting = nil }
+        }
     }
     /// Tab đang nằm dưới bản đồ, hoặc chính là tab đang mở.
     private(set) var page = AppTab.trips
     var isMapShown: Bool { tab == .map }
+    /// Mục đang mở trong Cài đặt. Nil là đang ở danh mục.
+    var openSetting: SettingsSection?
     var selectedID: Station.ID?
     /// Bản đang sửa trong thẻ trạm, chưa lưu.
     var draft: Station?
@@ -48,6 +54,8 @@ final class AppModel {
     /// Xe demo. Nối xe thật thì màn hình dùng `link`.
     let bike = Bike()
     let link = BikeLink(radio: AppModel.radio())
+    /// Đang nối, hay đã từng nối xe thật. Chưa có thì mục Kết nối xe là của xe demo.
+    var hasRealBike: Bool { link.isOn || link.saved != nil }
     let blinker = Blinker()
     let balance = BalanceReminder()
     let powerNotice = PowerNotice()

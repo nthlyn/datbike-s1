@@ -29,6 +29,18 @@ final class BamThuTests: XCTestCase {
         tab.tap()
     }
 
+    /// Mở một mục trong Cài đặt.
+    private func openSetting(_ name: String) {
+        openTab("Cài đặt")
+        // Đang mở mục khác thì bấm lại tab là về danh mục.
+        if app.buttons["Về Cài đặt"].exists { app.buttons["Cài đặt"].tap() }
+        let row = app.buttons[name]
+        XCTAssert(row.waitForExistence(timeout: 5), "không thấy mục \(name)")
+        row.tap()
+        XCTAssert(app.buttons["Về Cài đặt"].waitForExistence(timeout: 5), "không mở được mục \(name)")
+        usleep(500_000)
+    }
+
     /// Kéo chậm rồi giữ lại, để trang không trôi tiếp. 0 là mép trên màn hình, 1 là mép dưới.
     private func drag(from start: Double, to end: Double) {
         func point(_ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)) }
@@ -102,7 +114,7 @@ final class BamThuTests: XCTestCase {
         app.buttons["Xong"].tap()
         XCTAssert(app.buttons["Chỉ đường"].waitForExistence(timeout: 5))
         shoot("3-tram-moi")
-        openTab("Cài đặt")
+        openSetting("Hành trình và dữ liệu")
         XCTAssert(app.staticTexts["51"].waitForExistence(timeout: 5), "đếm thêm một trạm")
     }
 
@@ -259,12 +271,26 @@ final class BamThuTests: XCTestCase {
     func test7DoiTab() {
         launch(at: shop)
         openTab("Cài đặt")
-        let first = app.staticTexts["Kết nối xe"]
+        let first = app.buttons["SmartKey"], back = app.buttons["Về Cài đặt"]
         XCTAssert(first.waitForExistence(timeout: 5))
+        sleep(1)
+        shoot("7-cai-dat")
+        let sections = ["SmartKey", "Kết nối xe", "Hành trình và dữ liệu", "Giọng đọc", "Về app", "Thông báo và cảnh báo"]
+        for (index, name) in sections.enumerated() {
+            openSetting(name)
+            XCTAssertFalse(first.exists, "mở \(name) thì không còn thấy danh mục")
+            shoot("7-muc-\(index + 1)")
+            if index == 0 {
+                back.tap()
+                XCTAssert(first.waitForExistence(timeout: 3), "bấm mũi tên thì về danh mục")
+            }
+        }
         XCTAssert(app.staticTexts["Nhắc khi vượt 70 km/h"].exists)
         app.buttons["60 km/h"].tap()
         XCTAssert(app.staticTexts["Nhắc khi vượt 60 km/h"].waitForExistence(timeout: 3), "đổi mức tốc độ")
-        shoot("7-cai-dat")
+        app.swipeRight()
+        sleep(1)
+        XCTAssert(first.isHittable, "đang ở trong một mục thì vuốt phải là về danh mục")
         app.swipeRight()
         sleep(1)
         XCTAssert(app.buttons["Ghi chuyến mới"].isHittable, "vuốt phải về Hành trình, không vào bản đồ")
@@ -414,10 +440,9 @@ final class BamThuTests: XCTestCase {
     /// Tải giọng thật về, nghe thử. Mất bao lâu để tạo một câu thì xem dòng GIONG trong log.
     func testBzGiongDoc() {
         app.launch()
-        openTab("Cài đặt")
+        openSetting("Giọng đọc")
         let download = app.buttons["Tải"]
         XCTAssert(download.waitForExistence(timeout: 5))
-        reveal(download)
         shoot("d-chua-tai")
         download.tap()
         XCTAssert(app.buttons["Thôi"].waitForExistence(timeout: 5))
@@ -430,9 +455,8 @@ final class BamThuTests: XCTestCase {
         sleep(14)
         app.terminate()
         app.launch()
-        openTab("Cài đặt")
+        openSetting("Giọng đọc")
         XCTAssert(listen.waitForExistence(timeout: 5), "mở lại app vẫn còn giọng")
-        reveal(listen)
         listen.tap()
         sleep(5)
     }
@@ -440,8 +464,7 @@ final class BamThuTests: XCTestCase {
     /// Sau cùng thì xóa giọng.
     func testDXoaGiong() {
         app.launch()
-        openTab("Cài đặt")
-        reveal(app.buttons["Xóa"])
+        openSetting("Giọng đọc")
         app.buttons["Xóa"].tap()
         shoot("d-hoi-xoa")
         app.buttons["Xóa giọng"].tap()
@@ -524,7 +547,7 @@ final class BamThuTests: XCTestCase {
         XCTAssert(app.staticTexts["Lại gần xe rồi thử lại"].waitForExistence(timeout: 3))
     }
 
-    /// Tab Xe, tab Pin, mục Tự động và chuyến mẫu: đều là xe demo, chưa nối gì với xe thật.
+    /// Tab Xe, tab Pin, SmartKey và chuyến mẫu: đều là xe demo, chưa nối gì với xe thật.
     func testFXeDemo() {
         app.launch()
         openTab("Xe")
@@ -603,11 +626,16 @@ final class BamThuTests: XCTestCase {
         app.buttons["Xem lúc đang sạc"].tap()
         XCTAssert(app.staticTexts["900 W"].waitForExistence(timeout: 3), "lần sạc sau tự về sạc thường")
 
-        openTab("Cài đặt")
-        app.swipeUp(velocity: .fast)
-        app.swipeUp(velocity: .fast)
-        sleep(1)
-        shoot("f-cai-dat")
+        openSetting("SmartKey")
+        let nearby = app.switches["Bật xe khi lại gần"]
+        nearby.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(nearby.value as? String, "0")
+        shoot("f-smartkey")
+        app.buttons["Về Cài đặt"].tap()
+        let row = app.buttons["SmartKey"]
+        XCTAssert(row.waitForExistence(timeout: 3))
+        XCTAssertEqual(row.value as? String, "Chỉ tắt khi đi xa", "danh mục hiện đúng đang bật gì")
+        openSetting("Hành trình và dữ liệu")
         XCTAssert(app.switches["Tự ghi hành trình"].exists)
 
         openTab("Hành trình")
@@ -681,10 +709,9 @@ final class BamThuTests: XCTestCase {
             phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
         }
         app.launch()
-        openTab("Cài đặt")
+        openSetting("Thông báo và cảnh báo")
         let reports = app.switches["Báo khi xe bật hoặc tắt"]
         XCTAssert(reports.waitForExistence(timeout: 5))
-        reveal(reports)
         shoot("h-cai-dat")
         reports.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         let allow = phone.buttons["Allow"]
@@ -800,7 +827,7 @@ final class BamThuTests: XCTestCase {
         openTab("Xe")
         if app.buttons["Nối xe thật"].waitForExistence(timeout: 3) { app.buttons["Nối xe thật"].tap() }
         XCTAssert(app.buttons["Chép kết quả"].waitForExistence(timeout: 10))
-        openTab("Cài đặt")
+        openSetting("Kết nối xe")
         waits(for: "Tạm ngắt")
         sleep(1)
         shoot("j-dang-noi")
@@ -848,9 +875,10 @@ final class BamThuTests: XCTestCase {
     /// Kéo trang xuống thì thanh tab ẩn, kéo ngược lên hoặc tới đáy thì hiện.
     func testKAnThanhTab() {
         app.launch()
-        openTab("Cài đặt")
+        openTab("Pin")
+        app.buttons["Xem lúc đang sạc"].tap()
         sleep(1)
-        let tab = app.buttons["Pin"]
+        let tab = app.buttons["Cài đặt"]
         XCTAssert(tab.isHittable)
         drag(from: 0.6, to: 0.4)
         sleep(1)
@@ -868,7 +896,7 @@ final class BamThuTests: XCTestCase {
         shoot("k-toi-day")
         XCTAssert(tab.isHittable, "tới đáy thì tự hiện")
         drag(from: 0.4, to: 0.6)
-        drag(from: 0.6, to: 0.45)
+        drag(from: 0.6, to: 0.5)
         sleep(1)
         XCTAssertFalse(tab.isHittable)
         app.swipeRight()
@@ -878,8 +906,7 @@ final class BamThuTests: XCTestCase {
 
     func test8XuatNhapFile() {
         launch(at: shop)
-        openTab("Cài đặt")
-        reveal(app.buttons["Xuất file"])
+        openSetting("Hành trình và dữ liệu")
         app.buttons["Xuất file"].tap()
         sleep(4)
         shoot("8-xuat")
@@ -892,6 +919,8 @@ final class BamThuTests: XCTestCase {
         sleep(4)
         shoot("8-nhap")
         let file = app.cells.containing(NSPredicate(format: "label CONTAINS 'datbike-s1'")).firstMatch
+        // iPhone giả lập có lúc mở chỗ "Recents" còn trống, phải tự qua "Browse".
+        if !file.waitForExistence(timeout: 5), app.buttons["Browse"].exists { app.buttons["Browse"].tap() }
         XCTAssert(file.waitForExistence(timeout: 10), "thấy file vừa lưu")
         file.tap()
         let replace = app.buttons["Thay hết"]

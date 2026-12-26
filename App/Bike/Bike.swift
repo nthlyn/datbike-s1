@@ -1,6 +1,6 @@
 import Observation
 
-/// Xe trong tab Xe, tab Pin và mục Tự động. Hiện là xe demo: số cố định, bấm nút chỉ đổi trên màn hình.
+/// Xe trong tab Xe, tab Pin và mục SmartKey. Hiện là xe demo: số cố định, bấm nút chỉ đổi trên màn hình.
 /// Các số ở đây không được đưa vào chỉ đường, ghi chuyến hay tính pin còn lại,
 /// vì mấy phần đó dùng để đi thật.
 @MainActor
