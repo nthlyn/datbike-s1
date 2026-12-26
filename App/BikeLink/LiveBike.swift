@@ -79,7 +79,7 @@ struct LiveBike: View {
         VStack(spacing: 3) {
             Button(action: copyReport) { Text("Chép kết quả").pillLook(.main) }
             HStack(spacing: 8) {
-                if link.hasSavedBike, !isLive {
+                if link.saved != nil, !isLive, link.phase != .paused {
                     Button(action: link.searchAgain) { Text("Dò lại xe").pillLook(.plain) }
                 } else {
                     Button { link.start() } label: { Text("Nối lại").pillLook(.plain) }
@@ -112,6 +112,7 @@ private struct StepsCard: View {
             }
             if case .failed = link.marks[.find] { hint("Bật xe, đứng sát xe, tắt hẳn app khác đang nối xe rồi thử lại.") }
             if link.phase == .waiting { hint("Xe chưa ở gần. Để app mở, xe bật gần đây là tự nối.") }
+            if link.phase == .paused { hint("Đang tạm ngắt, máy khác nối được xe. Mở lại app là tự nối.") }
             CardSeparator()
             hint("Đọc theo cách của DuBike, chưa ai thử trên xe 1.15. So số ở đây với đồng hồ xe.")
         }
@@ -224,7 +225,7 @@ struct LiveBattery: View {
     }
 }
 
-/// Xe thật đang ở đâu, hiện ở góc trên tab Xe.
+/// Xe thật đang ở đâu, hiện ở góc trên tab Xe và trong Cài đặt.
 struct LinkChip: View {
     let link: BikeLink
 
@@ -234,11 +235,12 @@ struct LinkChip: View {
 
     private var label: String {
         switch link.phase {
-        case .off: "Xe demo"
+        case .off: "Đã ngắt"
         case .working: "Đang nối"
         case .choosing: "Chọn xe"
         case .live: link.telemetry.isEmpty ? "Đã nối, chưa có số" : "Đã nối"
         case .waiting: "Đang chờ xe"
+        case .paused: "Tạm ngắt"
         case .failed: "Chưa nối được"
         }
     }
@@ -246,7 +248,7 @@ struct LinkChip: View {
     private var color: Color {
         switch link.phase {
         case .live where !link.telemetry.isEmpty: Color(hex: 0x6ee787)
-        case .off: Color(hex: 0x84988b)
+        case .off, .paused: Color(hex: 0x84988b)
         case .failed: Theme.danger
         default: Theme.warning
         }

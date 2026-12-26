@@ -33,6 +33,7 @@ func testBikeLink() async {
     await search()
     await broken()
     await reconnect()
+    await pauseAndForget()
     await replies()
 }
 
@@ -182,7 +183,7 @@ func testBikeLink() async {
     radio.missing = Set(BikeChannel.allCases)
     link.start()
     await wait("xe không có mục nào của DuBike") { link.phase == .failed && link.marks[.services] == .failed("Thấy 2 dịch vụ nhưng không có mục nào của DuBike") }
-    check(!link.hasSavedBike, "xe chưa đọc được thì chưa lưu")
+    check(link.saved == nil, "xe chưa đọc được thì chưa lưu")
 }
 
 @MainActor private func reconnect() async {
@@ -196,6 +197,42 @@ func testBikeLink() async {
     radio.drop()
     await wait("nối lại hỏng 5 lần thì thôi") { link.phase == .failed && radio.connects == 7 }
     link.stop()
+}
+
+@MainActor private func pauseAndForget() async {
+    let radio = FakeRadio(), store = UserDefaults(suiteName: "thu-\(UUID().uuidString)")!
+    func open() -> BikeLink { BikeLink(radio: radio, store: store, second: .milliseconds(2)) }
+    let link = open()
+    link.start()
+    await wait("nối được trước khi tạm ngắt") { link.telemetry.battery != nil }
+    link.pause()
+    check(link.phase == .paused && !radio.isConnected && link.telemetry.percent == 78, "tạm ngắt thì nhả xe, còn giữ số cuối")
+    check(!link.marks.values.contains(.running), "không còn bước nào ghi đang chờ")
+    link.setForeground(true)
+    try? await Task.sleep(for: .milliseconds(40))
+    check(link.phase == .paused && radio.connects == 1, "chưa rời app thì không tự nối")
+    link.setForeground(false)
+    try? await Task.sleep(for: .milliseconds(40))
+    check(link.phase == .paused && radio.connects == 1, "app ẩn thì vẫn nhả xe")
+    link.setForeground(true)
+    await wait("mở lại app thì tự nối") { link.phase == .live && radio.connects == 2 }
+
+    link.pause()
+    let relaunched = open()
+    relaunched.resume()
+    await wait("tạm ngắt rồi tắt hẳn app, mở lại cũng tự nối") { relaunched.phase == .live }
+    relaunched.stop()
+    check(relaunched.phase == .off && relaunched.saved?.name == "DATBIKE-TEST", "ngắt kết nối thì vẫn nhớ xe")
+    let afterStop = open()
+    afterStop.resume()
+    afterStop.setForeground(false)
+    afterStop.setForeground(true)
+    check(afterStop.phase == .off, "ngắt kết nối rồi thì mở lại app không tự nối")
+    afterStop.start()
+    await wait("bấm Nối lại thì nối xe đã nhớ") { afterStop.phase == .live }
+    check(afterStop.marks[.find] == .done("Xe đã lưu DATBIKE-TEST"), "không phải dò lại")
+    afterStop.forget()
+    check(afterStop.phase == .off && afterStop.saved == nil && open().saved == nil && !radio.isConnected, "quên xe thì xóa khỏi máy")
 }
 
 @MainActor private func replies() async {

@@ -69,6 +69,9 @@ struct SettingsScreen: View {
                 }
                 .card()
 
+                heading("Kết nối xe")
+                ConnectionCard(model: model)
+
                 DemoNote(text: "Mục Tự động là của xe demo, chưa chạy thật. Báo bật tắt và xi nhan chạy thật khi đọc được đồng hồ xe.") {}
                     .padding(.top, 12)
                 heading("Tự động")
@@ -76,14 +79,6 @@ struct SettingsScreen: View {
 
                 heading("Báo qua điện thoại")
                 AlertsCard(notice: model.powerNotice, blinker: model.blinker)
-
-                heading("Xe")
-                row("Firmware") {
-                    Text(firmware)
-                        .font(.system(size: 15))
-                        .foregroundStyle(Theme.sub)
-                }
-                .card(radius: 22)
 
                 VStack(spacing: 4) {
                     Text("Bản \(AppVersion.version), build \(AppVersion.build)")
@@ -114,11 +109,6 @@ struct SettingsScreen: View {
             Button("Thay hết", role: .destructive) { model.replaceAll(with: book) }
             Button("Thôi", role: .cancel) {}
         }
-    }
-
-    private var firmware: String {
-        guard model.link.isOn else { return "\(DemoBike.firmware) (xe demo)" }
-        return model.link.telemetry.info?.firmware ?? "Chưa đọc được"
     }
 
     private var question: String {

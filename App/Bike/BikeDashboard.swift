@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// Tab Xe: pin, bật tắt, khóa cổ, tìm xe. Có 3 lúc: đã nối, xe ở xa, chưa ghép.
+/// Tab Xe: pin, bật tắt, khóa cổ, tìm xe. Có mấy lúc: đã nối, xe ở xa, đã ngắt, chưa ghép.
 struct BikeDashboard: View {
     let model: AppModel
 
     private var bike: Bike { model.bike }
-    private var isAway: Bool { bike.state == .away }
+    /// Xe ở xa hoặc đã ngắt thì chỉ còn số cũ.
+    private var isOut: Bool { bike.state != .connected }
 
     var body: some View {
         ScrollView {
@@ -46,21 +47,24 @@ struct BikeDashboard: View {
                 button: "Ghép", action: bike.pair)
         } else {
             BatteryDial(
-                percent: bike.percent, caption: caption, isDimmed: isAway)
+                percent: bike.percent, caption: caption, isDimmed: isOut)
                 .overlay { BlinkerArrow(side: bike.turnSignal, isLit: model.blinker.isLit) }
             controls
-                .opacity(isAway ? 0.4 : 1)
+                .opacity(isOut ? 0.4 : 1)
                 .padding(.top, 8)
                 .padding(.bottom, 4)
-            if isAway {
+            if bike.state == .away {
                 Button(action: showParking) { Text("Xem chỗ đỗ xe").pillLook(.plain) }
+                    .buttonStyle(TapButtonStyle())
+            } else if isOut {
+                Button { bike.state = .connected } label: { Text("Nối lại").pillLook(.plain) }
                     .buttonStyle(TapButtonStyle())
             }
             figures
         }
 
         DemoNote(text: "Xe demo: số là số mẫu, bấm không đụng tới xe thật. Bấm để xem từng lúc:") {
-            ChoiceBar(choices: BikeState.allCases, selection: state, label: \.label)
+            ChoiceBar(choices: [.connected, .away, .unpaired], selection: state, label: \.label)
             if bike.state == .connected {
                 ChoiceBar(
                     choices: [.left, nil, .right], selection: signal, label: signalLabel,
@@ -93,7 +97,7 @@ struct BikeDashboard: View {
     }
 
     private var caption: String {
-        isAway
+        isOut
             ? "pin lúc \(DemoBike.lastSeen)"
             : "còn khoảng \(Wording.kilometers(Battery.kilometers(percent: bike.percent)))"
     }
@@ -141,8 +145,8 @@ struct BikeDashboard: View {
 
     private var figures: some View {
         HStack(spacing: 7) {
-            FigureTile(title: "Động cơ", value: isAway ? "–" : "\(bike.reading.motorTemperature)°C")
-            FigureTile(title: "Pin", value: isAway ? "–" : "\(bike.reading.batteryTemperature)°C")
+            FigureTile(title: "Động cơ", value: isOut ? "–" : "\(bike.reading.motorTemperature)°C")
+            FigureTile(title: "Pin", value: isOut ? "–" : "\(bike.reading.batteryTemperature)°C")
             FigureTile(title: "Tổng km", value: Wording.number(bike.reading.odometer))
         }
     }
@@ -229,7 +233,7 @@ private struct DialArc: Shape {
     }
 }
 
-private struct BikeStateChip: View {
+struct BikeStateChip: View {
     let state: BikeState
 
     var body: some View {
@@ -240,7 +244,7 @@ private struct BikeStateChip: View {
         switch state {
         case .connected: Color(hex: 0x6ee787)
         case .away: Theme.warning
-        case .unpaired: Color(hex: 0x84988b)
+        case .paused, .disconnected, .unpaired: Color(hex: 0x84988b)
         }
     }
 }

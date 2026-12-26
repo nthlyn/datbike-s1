@@ -214,7 +214,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				OTHER_LDFLAGS = "$(inherited) -lc++ -framework CoreML";
 				PRODUCT_BUNDLE_IDENTIFIER = com.nthlyn.datbikes1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -237,7 +237,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				OTHER_LDFLAGS = "$(inherited) -lc++ -framework CoreML";
 				PRODUCT_BUNDLE_IDENTIFIER = com.nthlyn.datbikes1;
 				PRODUCT_NAME = "$(TARGET_NAME)";

@@ -35,7 +35,12 @@ File đi kèm: `mau_giao_dien.html` (trang demo bấm được: phần Kế ho�
 - Tông xanh rêu, hiệu ứng kính SwiftUI thật. Thanh tab nổi 5 icon tô đặc, không chữ, dài bằng các thẻ: Xe (cam), Pin (xanh lá), Bản đồ (xanh dương), Hành trình (vàng), Cài đặt (tím). Tới bản 1.7 thì Bản đồ còn nằm trong Hành trình; 26/12 Lin muốn 5 tab cho thanh dài ra, cân đối. Thanh tab có sẵn của iOS 26 không tô riêng màu icon chưa chọn được, nên tự vẽ bằng `glassEffect` (`TabBar` trong `App/RootView.swift`).
 - Vuốt trái/phải để chuyển tab, từ Pin qua thẳng Hành trình. Bản đồ thì phải bấm mới vào, vì kéo ở đó là dời bản đồ (Lin góp ý 24/12, sau khi cài bản 1.2). Kéo thanh % pin không được chuyển tab.
 - Xóa trạm nằm trong Sửa. Xóa trạm hay chuyến đều có "Hoàn tác" 6 giây.
-- Tab Xe có 3 trạng thái: Đã nối, Xe ở xa, Chưa ghép.
+- Tab Xe có 3 trạng thái chính: Đã nối, Xe ở xa, Chưa ghép. Tạm ngắt và Đã ngắt thì giống Xe ở xa, chỉ còn số cũ, kèm nút Nối lại.
+- Số của từng cell nằm trong thẻ Sức khỏe pin, bấm "Xem 23 cell" mới xổ ra, bấm lần nữa thì ẩn (Lin muốn vậy cho gọn, 26/12).
+- Cài đặt có mục Kết nối xe (Lin xin 26/12, theo app EVBike). Chưa từng nối xe thật thì mục này là của xe demo:
+  - Tạm ngắt: nhả xe cho máy khác nối, vì một lúc xe chỉ nối một điện thoại. Rời app rồi mở lại là tự nối.
+  - Ngắt kết nối: không tự nối nữa, tới khi bấm Nối lại. Xe vẫn được nhớ.
+  - Quên xe: có hỏi lại, xong thì xóa xe khỏi app. Ghép đôi trong Bluetooth của iPhone thì app không xóa được.
 - Thứ chạy ngầm (đồng bộ giờ xe 1 lần/ngày, tiết kiệm pin) không ghi lên màn hình. Công tắc chỉ có tên, không chú thích.
 - Ghim trạm phân biệt theo loại, nhìn là hiểu liền (Lin chốt 24/12): khách sạn (tím, cái giường), quán nước (xanh nước, ly có ống hút), quán ăn (cam, nĩa và dao), khác hoặc không rõ (xanh lá, tia sét, là icon mặc định). Nhiều trạm gần nhau thì gộp thành vòng tròn có số, viền tô theo loại bên trong. Đổi loại trong Sửa.
 - Trạm có ghi chú thì hiện ghi chú trước, vì tên địa điểm trên Google Maps hay là chỗ gần đó. Riêng khách sạn hiện tên trước, vì ghi chú thường chỉ là giá phòng.

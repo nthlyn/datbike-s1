@@ -245,6 +245,7 @@ private struct BarCard: View {
 }
 
 /// Sức khỏe pin: dung lượng còn lại, số chu kỳ, và điện áp từng cell. Cell cao nhất màu sáng, thấp nhất màu cam.
+/// Số của từng cell thì bấm mới xổ ra.
 struct HealthCard: View {
     /// Chưa đủ số để chấm thì để trống.
     let isGood: Bool?
@@ -252,6 +253,7 @@ struct HealthCard: View {
     let cycles: Int?
     /// mV. Chưa đọc được thì rỗng.
     let cells: [Int]
+    @State private var showsCells = false
 
     private var highest: Int { cells.max() ?? 0 }
     private var lowest: Int { cells.min() ?? 0 }
@@ -278,16 +280,75 @@ struct HealthCard: View {
             if !cells.isEmpty {
                 CardSeparator()
                 bars
-                Text("\(cells.count) cell · cao nhất \(Wording.volts(highest)) · thấp nhất \(Wording.volts(lowest))")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Theme.sub)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                VStack(spacing: 0) {
+                    cellsButton
+                    if showsCells { list.transition(.opacity) }
+                }
+                .padding(.bottom, -6)
             }
         }
         .padding(.vertical, 6)
         .card()
-        .accessibilityElement(children: .combine)
+        .animation(.smooth(duration: 0.25), value: showsCells)
+    }
+
+    // MARK: Từng cell
+
+    private var cellsButton: some View {
+        Button { showsCells.toggle() } label: {
+            HStack(spacing: 8) {
+                Text(showsCells ? "Ẩn \(cells.count) cell" : "Xem \(cells.count) cell")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(Theme.accent)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.sub)
+                    .rotationEffect(.degrees(showsCells ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(TapButtonStyle())
+    }
+
+    /// Đọc từ trên xuống, hết cột trái rồi qua cột phải.
+    private var list: some View {
+        let half = (cells.count + 1) / 2
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 22) {
+                column(0..<half)
+                column(half..<cells.count)
+            }
+            Text("mV là phần cao hơn cell thấp nhất")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.sub)
+        }
+        .padding(.bottom, 10)
+    }
+
+    private func column(_ range: Range<Int>) -> some View {
+        VStack(spacing: 0) {
+            ForEach(range, id: \.self) { index in
+                HStack(spacing: 0) {
+                    Text("\(index + 1)")
+                        .foregroundStyle(Theme.sub)
+                        .frame(width: 26, alignment: .leading)
+                    Text(Wording.volts(cells[index]))
+                        .fontWeight(.medium)
+                        .foregroundStyle(isOdd(cells[index]) ? color(cells[index]) : Theme.ink)
+                    Spacer(minLength: 4)
+                    Text(cells[index] == lowest ? "0" : "+\(cells[index] - lowest)")
+                        .foregroundStyle(Theme.sub)
+                }
+                .font(.system(size: 15).monospacedDigit())
+                .lineLimit(1)
+                .frame(minHeight: 28)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Cell \(index + 1), \(Wording.volts(cells[index])), +\(cells[index] - lowest) mV")
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private func figure(_ value: String, _ label: String) -> some View {
@@ -297,6 +358,7 @@ struct HealthCard: View {
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private var bars: some View {
@@ -310,12 +372,17 @@ struct HealthCard: View {
             }
         }
         .frame(height: 32, alignment: .bottom)
+        .accessibilityHidden(true)
+    }
+
+    /// Cao nhất hoặc thấp nhất. Mọi cell bằng nhau thì không có cell nào khác thường.
+    private func isOdd(_ cell: Int) -> Bool {
+        highest != lowest && (cell == lowest || cell == highest)
     }
 
     private func color(_ cell: Int) -> Color {
-        // Mọi cell bằng nhau thì không có cell nào khác thường.
-        if highest == lowest { return Color(hex: 0x2f6d4a) }
-        return cell == lowest ? Theme.bikeOrange : cell == highest ? Theme.accent : Color(hex: 0x2f6d4a)
+        guard isOdd(cell) else { return Color(hex: 0x2f6d4a) }
+        return cell == lowest ? Theme.bikeOrange : Theme.accent
     }
 }
 

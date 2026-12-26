@@ -57,7 +57,7 @@ struct RootView: View {
         .background(Theme.background.ignoresSafeArea())
         .onChange(of: phase) {
             if phase == .active { model.powerNotice.clear() }
-            model.link.setForeground(phase != .background)
+            model.setForeground(phase != .background)
         }
         .onChange(of: model.isMapShown, initial: true) { _, isShown in
             if !isShown { model.finishEditing() }

@@ -13,18 +13,19 @@ final class Bike {
     var state = BikeState.connected {
         didSet {
             isCharging = false
-            // Đi xa thì xe tắt, cổ thì để nguyên: tự khóa là phần đã bỏ.
-            if state != .connected, isOn { isOn = false }
+            if state != .connected { turnSignal = nil }
+            // Đi xa thì xe tắt, cổ thì để nguyên: tự khóa là phần đã bỏ. App ngắt kết nối thì xe vẫn y như cũ.
+            if state == .away { turn(on: false) }
+            hasLeft = false
         }
     }
+    /// Đã rời app từ lúc tạm ngắt.
+    @ObservationIgnored private var hasLeft = false
     let reading = DemoBike.reading
     let health = DemoBike.health
     var percent: Int { isCharging ? DemoBike.chargingPercent : reading.percent }
     private(set) var isOn = false {
-        didSet {
-            if !isOn { turnSignal = nil }
-            powerChanged(isOn)
-        }
+        didSet { if !isOn { turnSignal = nil } }
     }
     private(set) var isLocked = true
     private(set) var turnSignal: TurnSide? {
@@ -56,8 +57,14 @@ final class Bike {
 
     func togglePower() {
         guard isInReach() else { return }
-        isOn.toggle()
+        turn(on: !isOn)
         if isOn { isLocked = false }
+    }
+
+    private func turn(on: Bool) {
+        guard isOn != on else { return }
+        isOn = on
+        powerChanged(on)
     }
 
     func toggleLock() {
@@ -82,8 +89,16 @@ final class Bike {
         say(Toast(text: "Đã ghép với xe demo"))
     }
 
+    /// Như xe thật: đang tạm ngắt mà rời app rồi mở lại thì tự nối.
+    func setForeground(_ isForeground: Bool) {
+        guard state == .paused else { return }
+        if !isForeground { hasLeft = true } else if hasLeft { state = .connected }
+    }
+
     private func isInReach() -> Bool {
-        if state != .connected { say(Toast(text: "Lại gần xe rồi thử lại")) }
+        if state != .connected {
+            say(Toast(text: state == .away ? "Lại gần xe rồi thử lại" : "Nối lại xe rồi thử lại"))
+        }
         return state == .connected
     }
 }
@@ -93,6 +108,8 @@ extension BikeState {
         switch self {
         case .connected: "Đã nối"
         case .away: "Xe ở xa"
+        case .paused: "Tạm ngắt"
+        case .disconnected: "Đã ngắt"
         case .unpaired: "Chưa ghép"
         }
     }

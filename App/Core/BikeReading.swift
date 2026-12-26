@@ -1,8 +1,11 @@
 import Foundation
 
 /// Xe đang ở đâu so với điện thoại.
-enum BikeState: CaseIterable, Sendable {
-    case connected, away, unpaired
+enum BikeState: Sendable {
+    case connected, away
+    /// Tạm nhả xe cho máy khác, và ngắt hẳn.
+    case paused, disconnected
+    case unpaired
 }
 
 /// Đèn xi nhan bên nào.

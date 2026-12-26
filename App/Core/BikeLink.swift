@@ -43,6 +43,8 @@ final class BikeLink {
         case live
         /// Xe đã quen nhưng đang ở xa.
         case waiting
+        /// Nhả xe cho máy khác nối. Mở lại app là tự nối.
+        case paused
         case failed
     }
 
@@ -58,10 +60,11 @@ final class BikeLink {
     private(set) var lastHeard: Date?
     /// Để tự chọn xe: nhiều xe giống nhau, hoặc không cái nào có tên giống xe.
     private(set) var choices: [FoundBike] = []
+    /// Xe đã đọc được lần trước, mở app là tự nối lại.
+    private(set) var saved: FoundBike?
 
     var isOn: Bool { phase != .off }
     var canHonk: Bool { phase == .live && beepItem != nil }
-    var hasSavedBike: Bool { savedID != nil }
 
     @ObservationIgnored var say: (String) -> Void = { _ in }
     @ObservationIgnored var powerChanged: (Bool) -> Void = { _ in }
@@ -75,6 +78,8 @@ final class BikeLink {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var nap: Task<Void, any Error>?
     @ObservationIgnored private var isForeground = true
+    /// Đã rời app từ lúc tạm ngắt.
+    @ObservationIgnored private var hasLeft = false
     @ObservationIgnored private var lost: LinkError?
     @ObservationIgnored private var found: [FoundBike.ID: FoundBike] = [:]
     @ObservationIgnored private var services: [BikeService] = []
@@ -92,6 +97,9 @@ final class BikeLink {
         self.radio = radio
         self.store = store
         self.second = second
+        if let id = store.string(forKey: Key.id).flatMap(UUID.init) {
+            saved = FoundBike(id: id, name: store.string(forKey: Key.name) ?? "")
+        }
         radio.onFound = { [weak self] in self?.found[$0.id] = $0 }
         radio.onValue = { [weak self] in self?.receive($1, from: $0) }
         radio.onLost = { [weak self] in
@@ -104,7 +112,7 @@ final class BikeLink {
 
     /// Mở app thì tự nối lại xe đã đọc được lần trước.
     func resume() {
-        if store.bool(forKey: Key.isWanted), savedID != nil { start() }
+        if store.bool(forKey: Key.isWanted), saved != nil { start() }
     }
 
     func start(with bike: FoundBike? = nil) {
@@ -119,7 +127,20 @@ final class BikeLink {
         task = Task { await run(bike) }
     }
 
-    /// Thôi nối, quay về xe demo.
+    /// Nhả xe ra nhưng vẫn giữ số cuối cùng trên màn hình.
+    func pause() {
+        task?.cancel()
+        task = nil
+        radio.disconnect()
+        settle()
+        marks = marks.filter { $0.value != .running }
+        choices = []
+        hasLeft = false
+        phase = .paused
+        note("Tạm ngắt")
+    }
+
+    /// Thôi nối, quay về xe demo. Mở lại app cũng không tự nối.
     func stop() {
         task?.cancel()
         task = nil
@@ -133,10 +154,15 @@ final class BikeLink {
         phase = .off
     }
 
+    /// Quên xe đã lưu. Ghép đôi trong Bluetooth của iPhone thì app không xóa được.
+    func forget() {
+        stop()
+        save(nil)
+    }
+
     /// Quên xe đã lưu rồi dò lại từ đầu.
     func searchAgain() {
-        store.removeObject(forKey: Key.id)
-        store.removeObject(forKey: Key.name)
+        save(nil)
         start()
     }
 
@@ -155,6 +181,8 @@ final class BikeLink {
     func setForeground(_ isForeground: Bool) {
         self.isForeground = isForeground
         if isForeground { nap?.cancel() }
+        guard phase == .paused else { return }
+        if !isForeground { hasLeft = true } else if hasLeft { start() }
     }
 
     // MARK: Nối
@@ -175,7 +203,7 @@ final class BikeLink {
                     phase = .choosing
                     return
                 }
-                try await open(bike, isPatient: hasBeenLive || bike.id == savedID)
+                try await open(bike, isPatient: hasBeenLive || bike.id == saved?.id)
                 hasBeenLive = true
                 try await listen()
             } catch {
@@ -202,10 +230,9 @@ final class BikeLink {
     /// Trả về nil khi thấy nhiều xe, phải để người dùng chọn.
     private func find() async throws -> FoundBike? {
         marks[.find] = .running
-        if let savedID {
-            let bike = FoundBike(id: savedID, name: store.string(forKey: Key.name) ?? "")
-            mark(.find, .done("Xe đã lưu \(bike.name)"))
-            return bike
+        if let saved {
+            mark(.find, .done("Xe đã lưu \(saved.name)"))
+            return saved
         }
         if let bike = radio.alreadyConnected(services: [DuBike.dashboardService, DuBike.infoService]) {
             mark(.find, .done("\(bike.label), đang nối sẵn qua app khác"))
@@ -259,8 +286,7 @@ final class BikeLink {
             }
             return "\(items.count)/\(BikeChannel.allCases.count) mục của DuBike"
         }
-        store.set(bike.id.uuidString, forKey: Key.id)
-        store.set(bike.name, forKey: Key.name)
+        save(FoundBike(id: bike.id, name: bike.name))
         // Từ đây chỉ hiện số của lần nối này, để số cũ không bị tưởng là số đang đọc.
         telemetry = BikeTelemetry()
         restingTurns = [:]
@@ -373,7 +399,11 @@ final class BikeLink {
         static let name = "xe-that-ten"
     }
 
-    private var savedID: UUID? { store.string(forKey: Key.id).flatMap(UUID.init) }
+    private func save(_ bike: FoundBike?) {
+        saved = bike
+        store.set(bike?.id.uuidString, forKey: Key.id)
+        store.set(bike?.name, forKey: Key.name)
+    }
 
     private func perform(_ step: LinkStep, _ work: () async throws -> String) async throws {
         marks[step] = .running

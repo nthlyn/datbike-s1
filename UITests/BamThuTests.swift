@@ -548,6 +548,17 @@ final class BamThuTests: XCTestCase {
         app.swipeUp()
         sleep(1)
         shoot("f-suc-khoe-pin")
+        let cell = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Cell 23,'")).firstMatch
+        XCTAssertFalse(cell.exists, "chưa bấm thì không hiện từng cell")
+        app.buttons["Xem 23 cell"].tap()
+        XCTAssert(cell.waitForExistence(timeout: 3))
+        app.swipeUp()
+        sleep(1)
+        shoot("f-tung-cell")
+        app.buttons["Ẩn 23 cell"].tap()
+        XCTAssert(app.buttons["Xem 23 cell"].waitForExistence(timeout: 3))
+        XCTAssert(cell.waitForNonExistence(timeout: 3))
+        app.swipeDown()
         app.swipeDown()
 
         app.buttons["Xem lúc đang sạc"].tap()
@@ -729,6 +740,87 @@ final class BamThuTests: XCTestCase {
         app.buttons["Xe"].tap()
         app.buttons["Về xe demo"].tap()
         XCTAssert(app.buttons["Đã khóa cổ"].waitForExistence(timeout: 3))
+    }
+
+    /// Mục Kết nối xe: nối lại, tạm ngắt, ngắt, quên xe. Thử trên xe giả trước, quên xe rồi thì tới xe demo.
+    func testJKetNoi() {
+        /// Tab khác cũng có nút trùng tên, nên chỉ lấy nút đang nằm trong màn hình.
+        func button(_ title: String) -> XCUIElement? {
+            let screen = app.frame
+            return app.buttons.matching(identifier: title).allElementsBoundByIndex.first {
+                $0.frame.minX >= 0 && $0.frame.maxX <= screen.maxX && $0.isHittable
+            }
+        }
+        func tap(_ title: String, line: UInt = #line) {
+            for _ in 0..<20 {
+                if let found = button(title) { return found.tap() }
+                usleep(300_000)
+            }
+            XCTFail("không thấy nút \(title)", line: line)
+        }
+        func waits(for title: String, line: UInt = #line) {
+            for _ in 0..<20 where button(title) == nil { usleep(300_000) }
+            XCTAssertNotNil(button(title), "không thấy nút \(title)", line: line)
+        }
+        func forget() {
+            tap("Quên xe")
+            let sure = app.buttons.matching(identifier: "Quên xe").element(boundBy: 1)
+            XCTAssert(sure.waitForExistence(timeout: 3), "phải hỏi lại trước khi quên")
+            sleep(1)
+            shoot("j-hoi-quen-xe")
+            sure.tap()
+        }
+
+        app.launchArguments = ["-xe-gia", "tot"]
+        app.launch()
+        app.buttons["Xe"].tap()
+        if app.buttons["Nối xe thật"].waitForExistence(timeout: 3) { app.buttons["Nối xe thật"].tap() }
+        XCTAssert(app.buttons["Chép kết quả"].waitForExistence(timeout: 10))
+        app.buttons["Cài đặt"].tap()
+        sleep(1)
+        app.swipeUp()
+        waits(for: "Tạm ngắt")
+        sleep(1)
+        shoot("j-dang-noi")
+        tap("Tạm ngắt")
+        waits(for: "Nối lại")
+        sleep(1)
+        shoot("j-tam-ngat")
+        app.buttons["Xe"].tap()
+        sleep(1)
+        shoot("j-tab-xe-tam-ngat")
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        app.buttons["Cài đặt"].tap()
+        waits(for: "Tạm ngắt")
+        tap("Ngắt kết nối")
+        waits(for: "Nối lại")
+        XCTAssertNil(button("Ngắt kết nối"))
+        sleep(1)
+        shoot("j-da-ngat")
+        tap("Nối lại")
+        waits(for: "Ngắt kết nối")
+        forget()
+
+        // Hết xe đã lưu thì mục này là của xe demo.
+        waits(for: "Tạm ngắt")
+        sleep(5)
+        shoot("j-xe-demo")
+        tap("Tạm ngắt")
+        waits(for: "Nối lại")
+        app.buttons["Xe"].tap()
+        sleep(1)
+        shoot("j-xe-demo-tam-ngat")
+        tap("Nối lại")
+        XCTAssert(app.buttons["Bật xe"].exists)
+        app.buttons["Cài đặt"].tap()
+        forget()
+        waits(for: "Ghép với xe")
+        sleep(1)
+        shoot("j-chua-ghep")
+        tap("Ghép với xe")
+        waits(for: "Tạm ngắt")
     }
 
     func test8XuatNhapFile() {

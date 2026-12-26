@@ -127,6 +127,11 @@ final class AppModel {
         link.start()
     }
 
+    func setForeground(_ isForeground: Bool) {
+        link.setForeground(isForeground)
+        bike.setForeground(isForeground)
+    }
+
     func honk() {
         guard link.isOn else { return bike.honk() }
         guard link.canHonk else {
