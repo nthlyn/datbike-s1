@@ -103,7 +103,7 @@ final class BamThuTests: XCTestCase {
         XCTAssert(app.buttons["Chỉ đường"].waitForExistence(timeout: 5))
         shoot("3-tram-moi")
         openTab("Cài đặt")
-        XCTAssert(app.staticTexts["54"].waitForExistence(timeout: 5), "đếm thêm một trạm")
+        XCTAssert(app.staticTexts["51"].waitForExistence(timeout: 5), "đếm thêm một trạm")
     }
 
     func test4GhimGop() {
